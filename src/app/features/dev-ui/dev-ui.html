@@ -1,0 +1,86 @@
+<main class="wrap">
+  <cb-brand-header />
+
+  <h2>UI <cb-hl>kit</cb-hl></h2>
+  <p class="sub">Every shared piece, side by side with the artifact. Hidden on cinnabaepk.com.</p>
+
+  <section>
+    <div class="label">Baking tray</div>
+    <cb-baking-tray [step]="step()" [label]="stepLabel()" />
+    <button cbBtn variant="ghost" size="sm" type="button" (click)="next()">Next step ({{ step() }}/4)</button>
+  </section>
+
+  <section>
+    <div class="label">Buttons</div>
+    <button cbBtn type="button">Continue</button>
+    <button cbBtn variant="ghost" type="button">Place another order</button>
+    <a cbBtn variant="wa" href="https://wa.me/" target="_blank" rel="noopener">WhatsApp us</a>
+    <button cbBtn type="button" disabled>Disabled</button>
+    <div class="row-sm">
+      <button cbBtn size="sm" type="button">Small</button>
+      <button cbBtn size="sm" variant="ghost" type="button">Small ghost</button>
+    </div>
+  </section>
+
+  <section>
+    <div class="label">Card + quantity stepper</div>
+    <cb-card class="flv">
+      <div class="flv-info"><b>Classic Cinnamon</b><span>Brown sugar, cinnamon, cream cheese glaze</span><em>Rs 450</em></div>
+      <cb-qty-stepper [(value)]="classic" label="Classic Cinnamon" />
+    </cb-card>
+    <cb-card class="flv">
+      <div class="flv-info"><b>Biscoff Crunch</b><span>Cookie butter swirl, biscuit crumble</span><em>Rs 550</em></div>
+      <cb-qty-stepper [(value)]="biscoff" [max]="3" label="Biscoff Crunch" />
+    </cb-card>
+    <cb-card class="flv" [muted]="true">
+      <div class="flv-info"><b>Apple Crumble</b><span>Spiced apples, crunchy streusel</span><em>Sold out</em></div>
+      <cb-qty-stepper [disabled]="true" label="Apple Crumble" />
+    </cb-card>
+    <div class="total"><span>Total</span><strong>Rs {{ total() }}</strong></div>
+  </section>
+
+  <section>
+    <div class="label">Pill toggle</div>
+    <cb-pill-toggle [options]="modeOptions" [(value)]="mode" ariaLabel="Delivery or pickup" />
+    <p class="small">Selected: {{ mode() }}</p>
+  </section>
+
+  <section>
+    <div class="label">Countdown pill</div>
+    <div class="row-sm">
+      <cb-countdown-pill [expiresAt]="expiresAt()" (expired)="expiredCount.set(expiredCount() + 1)" />
+      <button cbBtn size="sm" variant="ghost" type="button" (click)="startHold(10 * 60_000)">10 min</button>
+      <button cbBtn size="sm" variant="ghost" type="button" (click)="startHold(5_000)">5 sec</button>
+    </div>
+    <p class="small">expired fired {{ expiredCount() }}×</p>
+  </section>
+
+  <section>
+    <div class="label">Confirm modal</div>
+    <button cbBtn variant="ghost" type="button" (click)="modalOpen.set(true)">Redo order…</button>
+    <p class="small">Last choice: {{ lastAction() }}</p>
+    <cb-confirm-modal [(open)]="modalOpen" heading="Go back and change your order?"
+                      cancelLabel="Stay here" confirmLabel="Yes, go back"
+                      (confirmed)="lastAction.set('went back')" (cancelled)="lastAction.set('stayed')">
+      Your rolls go back on sale and you will need to start again.
+    </cb-confirm-modal>
+  </section>
+
+  <section>
+    <div class="label">Receipt drop</div>
+    <cb-receipt-drop (fileChange)="receipt.set($event)" />
+    <p class="small">{{ receiptInfo() }}</p>
+  </section>
+
+  <section>
+    <div class="label">Skeleton rows</div>
+    <cb-skeleton />
+    <cb-skeleton [height]="44" />
+  </section>
+
+  <section>
+    <div class="label">Note + error text</div>
+    <p class="note"><b>PLEASE NOTE:</b> Rider will be paid by you.</p>
+    <p class="err">That flavor just sold out. Lower the quantity and try again.</p>
+  </section>
+</main>

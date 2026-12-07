@@ -1,0 +1,51 @@
+// The visual rules that make Cinnabae look like Cinnabae.
+// Use from any component:  @use 'mixins' as *;
+
+// Cocoa outline + hard offset shadow (cards, flavor rows, day tiles, modal).
+@mixin sticker($r: var(--radius-lg), $sh: 4px) {
+  background: var(--card);
+  border: var(--border) solid var(--edge);
+  border-radius: $r;
+  box-shadow: $sh $sh 0 var(--sh);
+}
+
+// Press-in on tap: move by the shadow offset and collapse the shadow.
+@mixin pressable($sh: 4px) {
+  transition: transform .08s, box-shadow .08s;
+  &:active:not(:disabled) {
+    transform: translate($sh - 1px, $sh - 1px);
+    box-shadow: 1px 1px 0 var(--sh);
+  }
+  @media (prefers-reduced-motion: reduce) { transition: none; }
+}
+
+// Segmented pink selector (delivery / pickup, admin tabs).
+@mixin pill-toggle {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 6px;
+  padding: 4px;
+  background: var(--card);
+  border: var(--border) solid var(--edge);
+  border-radius: 999px;
+  box-shadow: 3px 3px 0 var(--sh);
+
+  button {
+    border: 0;
+    border-radius: 999px;
+    padding: 10px;
+    font: 700 16px/1.2 var(--text);
+    background: transparent;
+    color: var(--ink);
+    cursor: pointer;
+    &[aria-pressed='true'] { background: var(--pink); color: var(--on-pink); }
+  }
+}
+
+// Loud display type (headings, totals, ref code).
+@mixin display-type {
+  font-family: var(--logo);
+  font-weight: 400;
+  letter-spacing: -.01em;
+}

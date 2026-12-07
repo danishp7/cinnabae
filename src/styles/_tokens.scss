@@ -1,0 +1,55 @@
+// Cinnabae design tokens, ported unchanged from the Order Site artifact.
+// Components use these variables only, never raw hex values.
+:root {
+  color-scheme: light;
+
+  // Surfaces
+  --bg: #DDC2B5;
+  --card: #EDDACF;
+  --tint: #D4B7A9;
+  --note: #E8BEA8;
+
+  // Ink and edges
+  --ink: #5B2A1A;
+  --ink-fg: #FFF1DC;
+  --muted: #6E3E2C;
+  --edge: #5B2A1A;
+  --sh: #5B2A1A;
+  --roll-edge: #5B2A1A;
+
+  // Brand
+  --pink: #D0186A;
+  --on-pink: #FFFFFF;
+  --soft: #FFB3D4;
+  --pale: #FFD6E8;
+  --gold: #F2A33A;
+  --gold-pale: #E8BEA8;
+
+  // Status
+  --ok: #1C7C45;
+  --bad: #B3261E;
+  --blue: #2B6CB0;
+  --on-solid: #FFFFFF;
+  --wa: #17803F;
+  --on-wa: #FFFFFF;
+
+  // Admin status pills
+  --pill-pending: #FFD38A;
+  --pill-confirmed: #BDE8CE;
+  --pill-delivered: #C3DAF5;
+  --pill-rejected: #F8C4CC;
+
+  // Skeleton shimmer
+  --sk1: #CFB0A2;
+  --sk2: #DDC2B5;
+
+  // Type
+  --logo: 'Bagel Fat One', 'Arial Black', system-ui, sans-serif;
+  --text: 'Space Grotesk', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --display: var(--text);
+
+  // Shape
+  --radius-lg: 22px;
+  --radius-md: 16px;
+  --border: 3px;
+}

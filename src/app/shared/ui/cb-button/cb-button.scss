@@ -1,0 +1,36 @@
+@use 'mixins' as *;
+
+:host {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  padding: 15px 20px;
+  border: var(--border) solid var(--edge);
+  border-radius: 999px;
+  background: var(--pink);
+  color: var(--on-pink);
+  font: 700 17px/1.2 var(--text);
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 4px 4px 0 var(--sh);
+  @include pressable(4px);
+}
+
+:host(.cb-btn--ghost) { background: var(--card); color: var(--ink); }
+:host(.cb-btn--wa) { background: var(--wa); color: var(--on-wa); }
+
+:host(.cb-btn--sm) {
+  display: inline-block;
+  width: auto;
+  margin: 0;
+  padding: 6px 14px;
+  font-size: 13px;
+  box-shadow: 2px 2px 0 var(--sh);
+}
+
+:host(:disabled), :host([aria-disabled='true']) {
+  opacity: .45;
+  cursor: not-allowed;
+  box-shadow: none;
+}

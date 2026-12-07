@@ -1,0 +1,108 @@
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { Router } from '@angular/router';
+import { CbButton, CountdownPill, ReceiptDrop, StickerCard } from '../../shared/ui';
+import { OrderError } from '../../core/order.types';
+import { SITE, waLink } from '../../core/site.config';
+import { orderErrorText } from './order.errors';
+import { OrderStore } from './order.store';
+
+/** Step 4: transfer details, receipt screenshot, submit. A late receipt is still accepted if the rolls are free. */
+@Component({
+  selector: 'cb-pay-step',
+  imports: [CountdownPill, StickerCard, CbButton, ReceiptDrop],
+  template: `
+    @if (held(); as h) {
+      <div class="refbox">
+        <div><div class="label" style="margin:0">Your reference</div><div class="ref">{{ h.hold.ref }}</div></div>
+        <cb-countdown-pill [expiresAt]="h.hold.expires_at" (expired)="expired.set(true)" />
+      </div>
+      <cb-card>
+        <div class="label" style="margin-top:0">Transfer exactly</div>
+        <div class="amount">Rs {{ h.hold.total.toLocaleString('en-PK') }}</div>
+        <div style="margin-top:12px">
+          @for (p of lines; track p.label; let i = $index) {
+            <div class="pay"><span>{{ p.label }}</span>
+              <b>{{ p.value }}
+                @if (p.copy) { <button cbBtn variant="ghost" size="sm" type="button" (click)="copy(i)">{{ copied() === i ? 'Copied' : 'Copy' }}</button> }
+              </b></div>
+          }
+        </div>
+      </cb-card>
+      <div class="note"><b>PLEASE NOTE:</b> Send the exact amount. Anything else and we cannot find your payment.</div>
+      @if (expired() && !failed()) {
+        <p class="err">Your {{ minutes() }}-minute hold has run out. If you have already paid, upload your receipt anyway and we will try to keep your order.</p>
+      }
+
+      <div class="label">Your transfer receipt</div>
+      <cb-receipt-drop [disabled]="busy() || !!failed()" (fileChange)="file.set($event)" />
+      <p class="small" style="margin-top:8px">We check every payment against our bank before confirming.</p>
+
+      @if (error()) { <p class="err" role="alert">{{ error() }}
+        @if (failed() === 'HOLD_EXPIRED') {
+          <a [href]="wa(h.hold.ref)" target="_blank" rel="noopener">Message us on WhatsApp</a> with your receipt and we will sort it out.
+        } </p> }
+      @if (failed() === 'HOLD_EXPIRED') {
+        <button cbBtn type="button" (click)="startOver()">Start a new order</button>
+      } @else {
+        <button cbBtn type="button" [disabled]="!file() || busy()" (click)="submit()">{{ busy() ? 'Uploading…' : "I've sent it, upload receipt" }}</button>
+      }
+      <p class="small" style="text-align:center;margin-top:12px">Want to change your order? Use the Redo button. Your rolls go back on sale and you will need to start again.</p>
+    } @else {
+      <p class="sub">There is no order on hold.</p>
+      <button cbBtn type="button" (click)="startOver()">Start a new order</button>
+    }
+  `,
+  styles: `
+    .pay { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 9px 0; border-top: 2px dashed var(--edge); font-size: 15px; }
+    .pay span { color: var(--muted); }
+    .pay b { text-align: right; word-break: break-word; min-width: 0; }
+    .pay button { margin-left: 8px; }
+  `,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class PayStep {
+  private readonly store = inject(OrderStore);
+  private readonly router = inject(Router);
+
+  protected readonly lines = SITE.payment;
+  protected readonly held = computed(() => this.store.stored());
+  protected readonly minutes = computed(() => this.store.settings().hold_minutes);
+  protected readonly expired = signal(false);
+  protected readonly file = signal<File | null>(null);
+  protected readonly busy = signal(false);
+  protected readonly error = signal('');
+  protected readonly failed = signal<string | null>(null);
+  protected readonly copied = signal<number | null>(null);
+
+  protected wa(ref: string) { return waLink(`Hi! My hold expired but I already paid. Ref: ${ref}`); }
+
+  protected copy(i: number) {
+    const v = this.lines[i].value.replace(/\s/g, '');
+    navigator.clipboard?.writeText(v).then(() => {
+      this.copied.set(i);
+      setTimeout(() => this.copied.set(null), 1500);
+    }, () => undefined);
+  }
+
+  protected async submit() {
+    const f = this.file();
+    if (!f || this.busy()) return;
+    this.busy.set(true);
+    this.error.set('');
+    try {
+      const ref = await this.store.submitReceipt(f);
+      await this.router.navigate(['/o', ref], { replaceUrl: true });
+    } catch (e) {
+      this.error.set(orderErrorText(e));
+      if (e instanceof OrderError && e.code === 'HOLD_EXPIRED') this.failed.set('HOLD_EXPIRED');
+    } finally {
+      this.busy.set(false);
+    }
+  }
+
+  protected async startOver() {
+    this.store.forgetHold();
+    this.store.resetCart();
+    await this.router.navigateByUrl('/');
+  }
+}

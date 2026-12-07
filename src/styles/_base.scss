@@ -1,0 +1,52 @@
+@use 'mixins' as *;
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; }
+
+html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+
+body {
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--ink);
+  font: 500 16px/1.5 var(--text);
+  -webkit-text-size-adjust: 100%;
+  padding: env(safe-area-inset-top, 0px) max(16px, env(safe-area-inset-right, 0px)) calc(56px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+}
+
+img, svg { max-width: 100%; }
+
+h1, h2 { @include display-type; text-wrap: balance; }
+h1 { font-size: clamp(36px, 10.5vw, 52px); line-height: 1; margin: 0 0 12px; }
+h2 { font-size: clamp(28px, 8vw, 36px); line-height: 1.05; margin: 4px 0 16px; }
+
+.wrap { max-width: 520px; margin: 0 auto; position: relative; }
+.wrap--wide { max-width: 760px; }
+
+.sub { color: var(--muted); margin-bottom: 22px; }
+.small { font-size: 13px; color: var(--muted); }
+.card { @include sticker; padding: 16px; }
+.note {
+  background: var(--note);
+  border: var(--border) solid var(--edge);
+  border-radius: var(--radius-md);
+  padding: 10px 14px;
+  font-size: 14px;
+  margin: 18px 0;
+}
+
+button:focus-visible, a:focus-visible, input:focus-visible,
+textarea:focus-visible, select:focus-visible {
+  outline: 3px solid var(--edge);
+  outline-offset: 3px;
+}
+
+[hidden] { display: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+
+// Shared text helpers from the artifact
+.label { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--ink); margin: 20px 0 10px; }
+.err { color: var(--bad); font-weight: 700; font-size: 14px; margin: 10px 2px; }
+.err a { color: inherit; }
