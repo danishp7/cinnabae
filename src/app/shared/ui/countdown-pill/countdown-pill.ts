@@ -10,7 +10,7 @@ import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, injec
   styles: `
     :host {
       display: inline-block; padding: 4px 12px;
-      border: 2px solid var(--edge); border-radius: 999px; background: var(--gold-pale);
+      border: 2px solid var(--edge); border-radius: 12px; background: var(--gold-pale);
       color: var(--ink); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums;
     }
     :host(.over) { background: var(--pill-rejected); }

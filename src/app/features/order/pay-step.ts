@@ -24,9 +24,9 @@ import { OrderStore } from './order.store';
           @for (p of lines; track p.label; let i = $index) {
             <div class="pay"><span>{{ p.label }}</span>
               <b>{{ p.value }}
-                @if (p.copy) { <button cbBtn variant="ghost" size="sm" type="button" class="cp" (click)="copy(i)" [attr.aria-label]="copied() === i ? 'Copied' : 'Copy ' + p.label" [title]="copied() === i ? 'Copied' : 'Copy'">
+                @if (p.copy) { <button cbBtn variant="ghost" size="sm" type="button" class="cp" [class.on]="copied() === i" (click)="copy(i)" [attr.aria-label]="copied() === i ? 'Copied' : 'Copy ' + p.label" [title]="copied() === i ? 'Copied' : 'Copy'">
                   <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    @if (copied() === i) { <path d="M5 12.5l4.5 4.5L19 7.5" /> } @else { <rect x="9" y="9" width="11" height="11" rx="2.5" /><path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15" /> }
+                    <rect x="9" y="9" width="11" height="11" rx="2.5" /><path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15" />
                   </svg>
                 </button> }
               </b></div>
@@ -40,7 +40,7 @@ import { OrderStore } from './order.store';
 
       <div class="label">Your transfer receipt</div>
       <cb-receipt-drop [disabled]="busy() || !!failed()" (fileChange)="file.set($event)" />
-      <p class="small" style="margin-top:8px">We check every payment against our bank before confirming.</p>
+      <div class="note"><b>PLEASE NOTE:</b> We check every payment against our bank before confirming.</div>
 
       @if (error()) { <p class="err" role="alert">{{ error() }}
         @if (failed() === 'HOLD_EXPIRED') {
@@ -49,9 +49,8 @@ import { OrderStore } from './order.store';
       @if (failed() === 'HOLD_EXPIRED') {
         <button cbBtn type="button" (click)="startOver()">Start a new order</button>
       } @else {
-        <button cbBtn type="button" [disabled]="!file() || busy()" (click)="submit()">{{ busy() ? 'Uploading…' : "I've sent it, upload receipt" }}</button>
+        <button cbBtn type="button" [disabled]="!file() || busy()" (click)="submit()">{{ busy() ? 'Submitting…' : 'Submit payment' }}</button>
       }
-      <p class="small" style="text-align:center;margin-top:12px">Want to change your order? Use the Back button. Your rolls go back on sale and you will need to start again.</p>
     } @else {
       <p class="sub">There is no order on hold.</p>
       <button cbBtn type="button" (click)="startOver()">Start a new order</button>
@@ -65,6 +64,8 @@ import { OrderStore } from './order.store';
     .pay button { margin-left: 8px; }
     .pay .cp { padding: 6px 10px; line-height: 0; }
     .pay .cp svg { display: block; }
+    /* Just copied: same yellow outline as a selected day, back to brown after a moment. */
+    .pay .cp.on { border-color: var(--gold); box-shadow: 2px 2px 0 var(--gold); }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -88,7 +89,7 @@ export class PayStep {
     const v = this.lines[i].value.replace(/\s/g, '');
     navigator.clipboard?.writeText(v).then(() => {
       this.copied.set(i);
-      setTimeout(() => this.copied.set(null), 1500);
+      setTimeout(() => this.copied.set(null), 1000);
     }, () => undefined);
   }
 

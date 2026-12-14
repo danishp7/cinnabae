@@ -14,7 +14,23 @@ import { OrderStore } from './order.store';
   selector: 'cb-details-step',
   imports: [CbButton, PillToggle],
   template: `
-    <div class="step-title">Where are they going?</div>
+    <div class="step-title">{{ mode() === 'delivery' ? 'Where are they going?' : 'Where are they going to be picked?' }}</div>
+    @if (mode() === 'delivery') {
+      <div class="locrow">
+        <button class="locbtn" type="button" [disabled]="store.loc().state === 'loading'" [attr.title]="locCode() ? 'Tap to refresh your location' : null" (click)="store.useMyLocation()">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></svg>
+          {{ locCode()?.code ?? locLabel() }}
+        </button>
+        @if (locCode(); as c) { <span class="acc"><span class="sep" aria-hidden="true">·</span> accurate to {{ c.meters }} m.</span> }
+      </div>
+      @if (locCode()) {
+        <p class="fare">Rider fare is approximately 400. But actual fare may be varied.</p>
+      } @else if (store.loc().state === 'denied') {
+        <p class="lochelp">{{ locHelp() }}</p>
+      }
+    } @else {
+      <p class="fare">{{ pickupNote }}</p>
+    }
     <cb-pill-toggle [options]="modes" [(value)]="mode" ariaLabel="Delivery or pickup" />
 
     <form (submit)="submit($event)" novalidate autocomplete="on">
@@ -43,23 +59,11 @@ import { OrderStore } from './order.store';
                     [value]="store.address()" (input)="store.address.set(val($event))"></textarea></div>
         <div class="field"><label for="fCity">City</label>
           <input id="fCity" type="text" maxlength="60" [value]="store.city()" (input)="store.city.set(val($event))" (blur)="fixCity()"></div>
-        <div class="note loc">
-          @if (locCode(); as c) {
-            <p class="locline"><button class="linkbtn" type="button" title="Tap to refresh your location" [disabled]="store.loc().state === 'loading'" (click)="store.useMyLocation()">Location saved</button>
-              · <b>{{ c.code }}</b> · accurate to {{ c.meters }} m.</p>
-          } @else {
-            <button class="linkbtn" type="button" [disabled]="store.loc().state === 'loading'" (click)="store.useMyLocation()">{{ locLabel() }}</button>
-            <p>{{ locHelp() }}</p>
-          }
-        </div>
-      } @else {
-        <div class="note">{{ pickupNote }}</div>
       }
 
       @if (error()) { <p class="err" role="alert">{{ error() }}</p> }
       <button cbBtn type="submit" [disabled]="busy() || missing().length > 0">{{ busy() ? 'Holding your rolls…' : 'Hold my rolls and continue to bank payment' }}</button>
-      @if (missing().length) { <p class="small need">Still needed: {{ missing().join(', ') }}.</p> }
-      <p class="small" style="text-align:center;margin-top:10px">We hold your rolls for {{ store.settings().hold_minutes }} minutes while you pay.</p>
+      <div class="note"><b>PLEASE NOTE:</b> We hold your rolls for {{ store.settings().hold_minutes }} minutes while you pay.</div>
     </form>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -82,7 +86,7 @@ export class DetailsStep {
       case 'ok': return 'Location saved ✓ (tap to refresh)';
       case 'denied': return 'Location is blocked. Tap to retry';
       case 'failed': return 'Could not get location. Tap to retry';
-      default: return 'Use my current location';
+      default: return 'my location';
     }
   });
   /** Plus Code of the saved location, shown once we have a fix (e.g. 8J3PC7C8+V7W). */

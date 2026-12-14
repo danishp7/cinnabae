@@ -8,32 +8,49 @@ import { compressImage } from '../../../core/image-compress';
 @Component({
   selector: 'cb-receipt-drop',
   template: `
-    <label class="drop" [class.busy]="busy()">
-      <b>{{ busy() ? 'Preparing your screenshot…' : preview() ? 'Tap to change screenshot' : 'Tap to attach your screenshot' }}</b>
-      <span>{{ hint() }}</span>
+    <label class="drop" [class.busy]="busy()" [class.has]="!!preview() && !busy()">
+      @if (preview() && !busy()) {
+        <img class="th" [src]="preview()" alt="Receipt preview" />
+        <span class="t">
+          <span class="added">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5" /><path d="m7.8 12.4 3 3 5.4-6" /></svg>
+            Screenshot added
+          </span>
+          <span class="link">Tap to change</span>
+        </span>
+      } @else {
+        <b>{{ busy() ? 'Preparing your screenshot…' : 'Tap to attach your screenshot' }}</b>
+      }
       <input type="file" accept="image/*" [disabled]="disabled() || busy()" (change)="pick($event)" />
     </label>
     @if (error()) { <p class="err">{{ error() }}</p> }
-    @if (preview(); as src) { <img [src]="src" alt="Receipt preview" /> }
   `,
   styles: `
     :host { display: block; }
     .drop {
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
       margin-top: 6px; padding: 24px 14px; text-align: center; cursor: pointer;
-      border: var(--border) dashed var(--edge); border-radius: var(--radius-lg); background: var(--card);
+      border: var(--border) solid var(--edge); border-radius: var(--radius-lg); background: var(--card);
     }
     .drop.busy { opacity: .7; cursor: progress; }
     .drop:focus-within { outline: 3px solid var(--edge); outline-offset: 3px; }
     b { font-size: 18px; font-weight: 700; }
     span { font-size: 13px; color: var(--muted); }
     input { position: absolute; width: 1px; height: 1px; opacity: 0; }
-    img { display: block; max-width: 100%; max-height: 260px; margin-top: 10px; border: var(--border) solid var(--edge); border-radius: var(--radius-md); }
+    .drop.has { flex-direction: row; justify-content: flex-start; text-align: left; gap: 14px; padding: 12px; }
+    .t { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    .t { align-items: flex-start; gap: 10px; }
+    .added {
+      display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px;
+      font-size: 13px; font-weight: 700; color: var(--ink);
+      background: var(--gold-pale); border: var(--border) solid var(--edge); border-radius: 12px;
+    }
+    .th { flex: none; width: 64px; height: 84px; object-fit: cover; object-position: top; background: #fff; border: var(--border) solid var(--edge); border-radius: 12px; }
+    .link { color: var(--pink); font-size: 14px; font-weight: 700; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ReceiptDrop {
-  readonly hint = input('From your banking app');
   readonly disabled = input(false);
   readonly fileChange = output<File>();
 

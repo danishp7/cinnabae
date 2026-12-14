@@ -24,7 +24,11 @@ import { CbButton } from '../cb-button/cb-button';
       @include sticker(var(--radius-lg), 6px);
     }
     .modal::backdrop { background: rgba(42, 19, 12, .65); }
-    h2 { font-size: 26px; }
+    /* Same font style as the order step titles, bigger and bolder. Space Grotesk stops at 700, so a hairline stroke adds weight. */
+    h2 {
+      margin: 0 0 12px; font: 700 20px/1.3 var(--text); text-transform: uppercase; letter-spacing: .08em;
+      -webkit-text-stroke: .6px currentColor; color: var(--ink);
+    }
     .sub { color: var(--muted); margin-bottom: 8px; }
     button { margin-top: 12px; }
   `,

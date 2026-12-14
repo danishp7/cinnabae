@@ -25,7 +25,7 @@
 cb-card.flv {
   display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; column-gap: 16px; row-gap: 4px; align-items: start;
   padding: 14px; margin-bottom: 14px;
-  cb-qty-stepper { grid-column: 3; grid-row: 1 / span 2; align-self: center; }
+  cb-qty-stepper { grid-column: 3; grid-row: 1 / span 2; align-self: start; }
 }
 // Picture with a yellow ring and a count badge once the flavor is in the order.
 .flv-media { grid-column: 1; grid-row: 1; position: relative; width: 48px; height: 48px; }
@@ -41,6 +41,13 @@ cb-card.flv {
 .flv-text b { font-weight: 700; font-size: 18px; line-height: 1.2; }
 .flv-text span { font-size: 14px; color: var(--muted); }
 .flv-price { grid-column: 2; grid-row: 2; font-style: normal; font-weight: 700; font-size: 14px; color: var(--pink-text); }
+// Very narrow phones: name and description get the full width, the price sits under them and the stepper goes below the price.
+@media (max-width: 349.98px) {
+  cb-card.flv { column-gap: 14px; }
+  cb-card.flv .flv-text { grid-column: 2 / -1; }
+  cb-card.flv .flv-price { grid-column: 2 / -1; white-space: nowrap; }
+  cb-card.flv cb-qty-stepper { grid-column: 2 / -1; grid-row: 3; align-self: start; justify-self: start; margin-top: 6px; }
+}
 
 .total {
   display: flex; justify-content: space-between; align-items: center; margin: 20px 0 14px;
@@ -84,8 +91,6 @@ cb-card.flv {
 .field .pfx input:-webkit-autofill, .field .pfx input:-webkit-autofill:hover, .field .pfx input:-webkit-autofill:focus, .field .pfx input:-webkit-autofill:active, .field .pfx input:autofill {
   -webkit-box-shadow: 0 0 0 1000px var(--card) inset; box-shadow: 0 0 0 1000px var(--card) inset; border-radius: 0; border: 0;
 }
-// The address box scrollbar should sit on the card colour too, not white.
-.field textarea { scrollbar-width: thin; scrollbar-color: var(--edge) transparent; }
 
 .linkbtn {
   padding: 4px 0; background: none; border: 0; cursor: pointer;
@@ -95,11 +100,11 @@ cb-card.flv {
 
 .refbox { display: block; margin-bottom: 14px; }
 .ref {
-  @include display-type; display: block; width: 100%; box-sizing: border-box; text-align: center; padding: 6px 12px; font-size: 30px; letter-spacing: .04em; line-height: 1.1;
+  font-family: inherit; font-weight: 700; -webkit-text-stroke: 1px currentColor; display: block; width: 100%; box-sizing: border-box; text-align: center; padding: 6px 12px; font-size: 30px; letter-spacing: .04em; line-height: 1.1;
   background: var(--gold); color: var(--ink); border: var(--border) solid var(--edge); border-radius: 14px;
   box-shadow: 3px 3px 0 var(--edge); margin-top: 6px;
 }
-.amount { @include display-type; font-size: 40px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.amount { font-family: inherit; font-weight: 700; -webkit-text-stroke: 1.4px currentColor; letter-spacing: .02em; font-size: 40px; line-height: 1.1; font-variant-numeric: tabular-nums; }
 
 // Title of every order step: same size, font and colour; leaves room for the round Back arrow on the right.
 .step-title {
@@ -107,14 +112,21 @@ cb-card.flv {
   font-size: 16px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--ink);
 }
 
-// "Use my current location" box: same dotted note look, with the action as the pink label.
-.note.loc {
-  .linkbtn { display: block; padding: 0; font-size: 14px; text-transform: none; color: var(--pink); text-decoration: none; }
-  .linkbtn:not(:disabled):hover { text-decoration: underline; text-underline-offset: 3px; }
-  p { margin: 4px 0 0; font-size: 14px; color: var(--ink); }
-  .locline { margin: 0; }
-  .locline .linkbtn { display: inline; font-size: inherit; }
-  .locline b { font-weight: 700; }
+// Location link under the step title: "[pin] my location", then "[pin] 8J3PG9C5+5F8 · accurate to 113 m." once saved.
+.locrow { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 8px; margin: -6px 0 12px; font-size: 13px; line-height: 1.4; color: var(--ink); }
+.locbtn {
+  display: inline-flex; align-items: center; gap: 6px; padding: 0; background: none; border: 0; cursor: pointer;
+  font: 700 14px/1.4 var(--text); letter-spacing: .02em; color: var(--pink); text-align: left;
+  text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px;   // reads as a link
+}
+.locbtn:disabled { opacity: .6; cursor: progress; }
+.locbtn svg { flex-shrink: 0; }
+.fare { margin: -8px 0 14px; font-size: 13px; line-height: 1.4; color: var(--pink-text); }
+.lochelp { margin: -8px 0 14px; font-size: 13px; line-height: 1.4; color: var(--ink); }
+// Very narrow phones: "accurate to" moves under the coordinates, lined up with the text.
+@media (max-width: 349.98px) {
+  .locrow { flex-direction: column; align-items: flex-start; gap: 2px; }
+  .locrow .acc { padding-left: 22px; }
+  .locrow .sep { display: none; }
 }
 
-.need { text-align: center; margin: 10px 0 0; color: var(--ink); }
