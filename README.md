@@ -12,7 +12,7 @@ The full plan lives in `../Cinnabae Angular Design Plan.md` (one folder up).
 
 ```bash
 npm install        # first time only
-npm start          # http://localhost:4400
+npm start          # http://localhost:4200
 npm run build      # production build into dist/cinnabae/browser
 npm test           # unit tests (Vitest)
 ```
@@ -27,7 +27,7 @@ src/environments/    Supabase URL + anon key
 src/app/core/        SupabaseService, OrderApi (typed RPC calls), order.types.ts, image-compress
 supabase/            migrations/ (the database script), tests/ (checks.sql, race.sh)
 src/app/shared/ui/   cb-hl, hero-roll (more in M2)
-src/app/features/    home (hero), order (steps + store), track (/o/REF), admin (/admin), dev-ui
+src/app/features/    home (hero), order (steps + store), track (/o/REF), admin (/admin)
 netlify.toml         build command, publish dir, SPA redirect, cache headers
 ```
 

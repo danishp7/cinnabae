@@ -4,27 +4,50 @@
 
 .days { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px 12px; }
 .day {
-  @include sticker(var(--radius-lg), 3px);
-  @include pressable(3px);
+  @include sticker(var(--radius-lg), 4px);
+  @include pressable(4px);
   display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; text-align: left; cursor: pointer; font: inherit; color: inherit;
-  b { font-weight: 700; font-size: 19px; line-height: 1.15; }
-  span { font-size: 14px; color: var(--muted); }
-  small { font-size: 12px; font-weight: 700; color: var(--ok); text-transform: uppercase; letter-spacing: .06em; }
-  &.low small { color: var(--pink); }
-  &[aria-pressed='true'] { background: var(--pink); color: var(--on-pink); span, small { color: var(--on-pink); } }
-  &:disabled { opacity: .5; cursor: not-allowed; box-shadow: none; small { color: var(--bad); } }
+  .when { display: flex; align-items: center; gap: 8px; color: var(--ink); }
+  .when b { font-weight: 700; font-size: 15px; line-height: 1.15; }
+  .cal { flex-shrink: 0; }
+  small {
+    display: inline-flex; align-items: center; gap: 6px;
+    align-self: flex-start; margin-top: 6px; padding: 2px 8px; border-radius: 999px;
+    background: var(--gold); color: var(--ink);
+    font-size: 12px; font-weight: 700; letter-spacing: .02em; text-transform: none;
+  }
+  // "Available" is plain dark-pink text; low stock and sold out keep their badges.
+  &:not(.low):not(:disabled) small { background: none; padding: 2px 0; color: var(--pink-text); }
+  &[aria-pressed='true'] { border-color: var(--gold); box-shadow: 4px 4px 0 var(--gold); }
+  &:disabled { opacity: .5; cursor: not-allowed; box-shadow: none; small { background: var(--tint); color: var(--ink); } }
 }
 
-cb-card.flv { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px; margin-bottom: 14px; }
-.flv-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.flv-info b { font-weight: 700; font-size: 18px; line-height: 1.2; }
-.flv-info span { font-size: 14px; color: var(--muted); }
-.flv-info em { font-style: normal; font-weight: 700; font-size: 14px; color: var(--pink); }
+cb-card.flv {
+  display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; column-gap: 16px; row-gap: 4px; align-items: start;
+  padding: 14px; margin-bottom: 14px;
+  cb-qty-stepper { grid-column: 3; grid-row: 1 / span 2; align-self: center; }
+}
+// Picture with a yellow ring and a count badge once the flavor is in the order.
+.flv-media { grid-column: 1; grid-row: 1; position: relative; width: 48px; height: 48px; }
+.flv-media.on::before { content: ''; position: absolute; inset: -5px; border-radius: 16px; border: 3px solid var(--gold); pointer-events: none; }
+.flv-badge {
+  position: absolute; top: -11px; right: -11px; min-width: 24px; height: 24px; padding: 0 6px; box-sizing: border-box;
+  display: flex; align-items: center; justify-content: center; border-radius: 999px;
+  background: var(--gold); color: var(--ink); border: 2px solid var(--edge); font: 700 14px/1 var(--text);
+}
+.flv-pic { display: block; width: 48px; height: 48px; border-radius: 12px; object-fit: cover; background: var(--peach); border: 2px solid var(--edge); }
+.flv-pic--default { padding: 4px; box-sizing: border-box; }
+.flv-text { grid-column: 2; grid-row: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.flv-text b { font-weight: 700; font-size: 18px; line-height: 1.2; }
+.flv-text span { font-size: 14px; color: var(--muted); }
+.flv-price { grid-column: 2; grid-row: 2; font-style: normal; font-weight: 700; font-size: 14px; color: var(--pink-text); }
 
 .total {
-  display: flex; justify-content: space-between; align-items: baseline; margin: 20px 2px 14px;
-  font-weight: 700; text-transform: uppercase; letter-spacing: .08em; font-size: 14px;
-  strong { @include display-type; font-size: 32px; text-transform: none; color: var(--pink); font-variant-numeric: tabular-nums; }
+  display: flex; justify-content: space-between; align-items: center; margin: 20px 0 14px;
+  // Same look as the step title ("How many?").
+  font-size: 16px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--ink);
+  .total-note { text-transform: none; letter-spacing: .02em; }
+  strong { font: inherit; font-size: 23px; font-weight: 700; -webkit-text-stroke: .7px currentColor; /* Space Grotesk tops out at 700, so thicken with a hairline stroke */ letter-spacing: inherit; text-transform: inherit; color: inherit; font-variant-numeric: tabular-nums; }
 }
 
 .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -36,18 +59,62 @@ cb-card.flv { display: flex; align-items: center; justify-content: space-between
   width: 100%; padding: 12px 14px; font: 500 16px/1.4 var(--text); color: var(--ink);
   background: var(--card); border: var(--border) solid var(--edge); border-radius: var(--radius-md);
 }
+.pfx { display: flex; align-items: stretch; overflow: hidden; background: var(--card); border: var(--border) solid var(--edge); border-radius: var(--radius-md); }
+.pfx:focus-within { box-shadow: 3px 3px 0 var(--gold); }
+.pfx span { display: flex; align-items: center; padding: 0 0 0 14px; font: 700 16px/1.4 var(--text); color: var(--ink); }
+.field .pfx input, .field .pfx input:focus { border: 0; border-radius: 0; background: transparent; box-shadow: none; padding: 12px 14px 12px 8px; flex: 1 1 0; width: 0; min-width: 0; margin: 0; }
+.ferr { margin: 6px 2px 0; font-size: 13px; font-weight: 700; color: var(--bad-text); }
 .field textarea { resize: vertical; min-height: 84px; }
-.field input:focus, .field textarea:focus { outline: none; box-shadow: 3px 3px 0 var(--pink); }
+.field input:focus, .field textarea:focus { outline: none; box-shadow: 3px 3px 0 var(--gold); }
+
+// Browser autofill paints inputs light blue. Keep them on the card colour (the huge inset shadow covers the browser's fill).
+.field input:-webkit-autofill, .field input:-webkit-autofill:hover, .field input:-webkit-autofill:focus, .field input:-webkit-autofill:active,
+.field textarea:-webkit-autofill, .field textarea:-webkit-autofill:hover, .field textarea:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--ink);
+  caret-color: var(--ink);
+  -webkit-box-shadow: 0 0 0 1000px var(--card) inset;
+  box-shadow: 0 0 0 1000px var(--card) inset;
+  transition: background-color 600000s 0s, color 600000s 0s;   // fallback: never let the browser's own fill show
+}
+.field input:-webkit-autofill:focus, .field textarea:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px var(--card) inset, 3px 3px 0 var(--gold);
+  box-shadow: 0 0 0 1000px var(--card) inset, 3px 3px 0 var(--gold);
+}
+.field input:autofill { box-shadow: 0 0 0 1000px var(--card) inset; -webkit-text-fill-color: var(--ink); }
+.field .pfx input:-webkit-autofill, .field .pfx input:-webkit-autofill:hover, .field .pfx input:-webkit-autofill:focus, .field .pfx input:-webkit-autofill:active, .field .pfx input:autofill {
+  -webkit-box-shadow: 0 0 0 1000px var(--card) inset; box-shadow: 0 0 0 1000px var(--card) inset; border-radius: 0; border: 0;
+}
+// The address box scrollbar should sit on the card colour too, not white.
+.field textarea { scrollbar-width: thin; scrollbar-color: var(--edge) transparent; }
 
 .linkbtn {
   padding: 4px 0; background: none; border: 0; cursor: pointer;
-  font: 700 15px/1.3 var(--text); color: var(--pink); text-decoration: underline; text-underline-offset: 3px;
+  font: 700 15px/1.3 var(--text); color: var(--pink-text); text-decoration: underline; text-underline-offset: 3px;
   &:disabled { opacity: .6; cursor: progress; }
 }
 
-.refbox { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+.refbox { display: block; margin-bottom: 14px; }
 .ref {
-  @include display-type; display: inline-block; padding: 2px 12px; font-size: 30px; letter-spacing: .04em; line-height: 1.1;
-  background: var(--pink); color: var(--on-pink); border: var(--border) solid var(--edge); border-radius: 14px;
+  @include display-type; display: block; width: 100%; box-sizing: border-box; text-align: center; padding: 6px 12px; font-size: 30px; letter-spacing: .04em; line-height: 1.1;
+  background: var(--gold); color: var(--ink); border: var(--border) solid var(--edge); border-radius: 14px;
+  box-shadow: 3px 3px 0 var(--edge); margin-top: 6px;
 }
 .amount { @include display-type; font-size: 40px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+
+// Title of every order step: same size, font and colour; leaves room for the round Back arrow on the right.
+.step-title {
+  display: flex; align-items: center; min-height: 38px; margin: 12px 0; padding-right: 50px;
+  font-size: 16px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--ink);
+}
+
+// "Use my current location" box: same dotted note look, with the action as the pink label.
+.note.loc {
+  .linkbtn { display: block; padding: 0; font-size: 14px; text-transform: none; color: var(--pink); text-decoration: none; }
+  .linkbtn:not(:disabled):hover { text-decoration: underline; text-underline-offset: 3px; }
+  p { margin: 4px 0 0; font-size: 14px; color: var(--ink); }
+  .locline { margin: 0; }
+  .locline .linkbtn { display: inline; font-size: inherit; }
+  .locline b { font-weight: 700; }
+}
+
+.need { text-align: center; margin: 10px 0 0; color: var(--ink); }

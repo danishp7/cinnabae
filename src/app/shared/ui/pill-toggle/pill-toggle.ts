@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, input, model } from '@angular/core'
 
 export interface PillOption<T extends string = string> { value: T; label: string; }
 
-/** Segmented pink selector.   <cb-pill-toggle [options]="[{value:'delivery',label:'Delivery'},{value:'pickup',label:'Pickup'}]" [(value)]="mode" /> */
+/** Segmented yellow selector.   <cb-pill-toggle [options]="[{value:'delivery',label:'Delivery'},{value:'pickup',label:'Pickup'}]" [(value)]="mode" /> */
 @Component({
   selector: 'cb-pill-toggle',
   template: `

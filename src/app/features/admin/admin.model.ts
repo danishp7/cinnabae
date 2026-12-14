@@ -8,7 +8,7 @@ export interface AdminOrder {
   order_items: { flavor_id: string; qty: number; unit_price: number }[];
 }
 
-export interface Flavor { id: string; name: string; description: string; price: number; active: boolean; sort: number; }
+export interface Flavor { id: string; name: string; description: string; price: number; active: boolean; sort: number; image_path?: string | null; }
 export interface Settings { hold_minutes: number; max_per_flavor: number; }
 
 export const FILTERS: { key: OrderStatus | 'all'; label: string }[] = [

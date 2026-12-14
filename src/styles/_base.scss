@@ -10,7 +10,7 @@ body {
   color: var(--ink);
   font: 500 16px/1.5 var(--text);
   -webkit-text-size-adjust: 100%;
-  padding: env(safe-area-inset-top, 0px) max(16px, env(safe-area-inset-right, 0px)) calc(56px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  padding: env(safe-area-inset-top, 0px) max(16px, env(safe-area-inset-right, 0px)) calc(24px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
 }
 
 img, svg { max-width: 100%; }
@@ -26,12 +26,13 @@ h2 { font-size: clamp(28px, 8vw, 36px); line-height: 1.05; margin: 4px 0 16px; }
 .small { font-size: 13px; color: var(--muted); }
 .card { @include sticker; padding: 16px; }
 .note {
-  background: var(--note);
-  border: var(--border) solid var(--edge);
+  background: var(--bg);
+  border: var(--border) dotted var(--edge);
   border-radius: var(--radius-md);
   padding: 10px 14px;
   font-size: 14px;
-  margin: 18px 0;
+  margin: 20px 0;
+  b { color: var(--pink); }
 }
 
 button:focus-visible, a:focus-visible, input:focus-visible,
@@ -48,5 +49,13 @@ textarea:focus-visible, select:focus-visible {
 
 // Shared text helpers from the artifact
 .label { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--ink); margin: 20px 0 10px; }
-.err { color: var(--bad); font-weight: 700; font-size: 14px; margin: 10px 2px; }
+.err { color: var(--bad-text); font-weight: 700; font-size: 14px; margin: 10px 2px; }
 .err a { color: inherit; }
+
+// Text for screen readers only (headings that the design shows another way).
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.sub { position: relative; z-index: 1; }
+
+// Order pages: hide the page scrollbar (the page still scrolls with touch, wheel and keys when it is taller than the screen).
+html:has(cb-order-shell) { scrollbar-width: none; }
+html:has(cb-order-shell)::-webkit-scrollbar { display: none; }

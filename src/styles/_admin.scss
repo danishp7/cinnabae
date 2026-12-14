@@ -22,7 +22,7 @@
   &.ok { background: var(--ok); color: var(--on-solid); }
   &.bad { background: var(--bad); color: var(--on-solid); }
   &.blue { background: var(--blue); color: var(--on-solid); }
-  &.linkish { padding: 0; background: none; border: 0; box-shadow: none; color: var(--pink); text-decoration: underline; font-size: 13px; }
+  &.linkish { padding: 0; background: none; border: 0; box-shadow: none; color: var(--pink-text); text-decoration: underline; font-size: 13px; }
 }
 .adm .abtn {
   display: inline-block; padding: 9px 16px; font-weight: 700; text-decoration: none; color: var(--on-wa);
@@ -40,7 +40,7 @@
   &.rejected { background: var(--pill-rejected); }
 }
 .adm .toprow { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-.adm .aref { font-weight: 700; font-size: 18px; letter-spacing: .06em; color: var(--pink); }
+.adm .aref { font-weight: 700; font-size: 18px; letter-spacing: .06em; color: var(--pink-text); }
 .adm .muted { color: var(--muted); font-size: 13px; }
 .adm .items { margin: 8px 0; padding: 8px 12px; background: var(--tint); border: 2px dashed var(--edge); border-radius: 12px; }
 .adm .acts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
@@ -48,7 +48,11 @@
 @media (max-width: 420px) { .adm .grid { grid-template-columns: 1fr; } }
 .adm .chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0; }
 .adm .chips label { background: var(--card); border: 2px solid var(--edge); border-radius: 999px; padding: 6px 12px; }
-.adm .okmsg { color: var(--ok); font-weight: 700; margin: 8px 0; }
+.adm .okmsg { color: var(--ok-text); font-weight: 700; margin: 8px 0; }
 .adm .rcpt { display: block; max-width: 100%; max-height: 360px; margin-top: 8px; border: 2px solid var(--edge); border-radius: 12px; }
 .adm .banner { margin-bottom: 12px; padding: 8px 12px; font-size: 14px; background: var(--note); border: 2px solid var(--edge); border-radius: 12px; }
-.adm a:not(.abtn) { color: var(--pink); }
+.adm a:not(.abtn) { color: var(--pink-text); }
+
+.adm .picrow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+.adm .picrow img { width: 56px; height: 56px; object-fit: cover; border-radius: 12px; border: 2px solid var(--edge); }
+.adm .picrow input[type='file'] { width: auto; max-width: 100%; }

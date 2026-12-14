@@ -2,6 +2,7 @@ import { Injectable, inject, signal } from '@angular/core';
 import { SupabaseService } from './supabase.client';
 import { AdminOrder, Flavor, Settings } from '../features/admin/admin.model';
 import { OrderStatus } from './order.types';
+import { compressImage } from './image-compress';
 
 export type AuthState = 'unknown' | 'out' | 'in';
 
@@ -74,6 +75,24 @@ export class AdminApi {
   async saveFlavor(f: Flavor) {
     const { error } = await this.sb.client.from('flavors').upsert(f, { onConflict: 'id' });
     if (error) throw error;
+  }
+  /** Uploads (or, with null, removes) a flavor's picture and saves its path straight away. Returns the new path. */
+  async setFlavorImage(id: string, file: File | null): Promise<string | null> {
+    const bucket = this.sb.client.storage.from('flavor-images');
+    const { data: cur } = await this.sb.client.from('flavors').select('image_path').eq('id', id).single();
+    const old = (cur as { image_path?: string | null } | null)?.image_path ?? null;
+    let path: string | null = null;
+    if (file) {
+      const small = await compressImage(file, 640, 0.82);
+      const ext = small.type === 'image/png' ? 'png' : small.type === 'image/webp' ? 'webp' : 'jpg';
+      path = `${id}-${Date.now()}.${ext}`;
+      const up = await bucket.upload(path, small, { contentType: small.type, cacheControl: '31536000' });
+      if (up.error) throw up.error;
+    }
+    const { error } = await this.sb.client.from('flavors').update({ image_path: path }).eq('id', id);
+    if (error) throw error;
+    if (old) await bucket.remove([old]);   // best effort; a leftover file is harmless
+    return path;
   }
   async settings(): Promise<Settings> {
     const { data, error } = await this.sb.client.from('settings').select('hold_minutes, max_per_flavor').eq('id', true).single();

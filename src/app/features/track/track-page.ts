@@ -3,7 +3,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { OrderApi } from '../../core/order.api';
 import { TrackedOrder } from '../../core/order.types';
 import { SITE, waLink } from '../../core/site.config';
-import { BakingTray, BrandHeader, CbButton, CbHl, StickerCard } from '../../shared/ui';
+import { BakingTray, CbButton, CbHl, StickerCard } from '../../shared/ui';
 import { OrderStore } from '../order/order.store';
 
 export interface Stage { step: 1 | 2 | 3 | 4; label: string; note: string; }
@@ -28,10 +28,11 @@ const POLL_MS = 20000;
 /** /o/:ref (token from ?t= or from this device's memory). Polls while the order is still moving. */
 @Component({
   selector: 'cb-track-page',
-  imports: [BrandHeader, BakingTray, CbButton, CbHl, StickerCard],
+  imports: [BakingTray, CbButton, CbHl, StickerCard],
   template: `
     <div class="wrap">
-      <cb-brand-header />
+      <main>
+      <h1 class="sr-only">Your Cinnabae order</h1>
       @if (order(); as o) {
         @if (stage(); as st) {
           <div class="tick">✓</div>
@@ -61,6 +62,7 @@ const POLL_MS = 20000;
       }
       <a cbBtn variant="wa" style="margin-top:22px" [href]="wa()" target="_blank" rel="noopener">Message us on WhatsApp</a>
       <button cbBtn variant="ghost" type="button" style="margin-top:24px" (click)="again()">Place another order</button>
+      </main>
     </div>
   `,
   styles: `
@@ -112,5 +114,5 @@ export class TrackPage {
   }
 
   protected toPay() { void this.router.navigateByUrl('/order/pay'); }
-  protected again() { this.store.resetCart(); void this.router.navigateByUrl('/'); }
+  protected again() { this.store.resetCart(); void this.router.navigateByUrl('/order'); }
 }

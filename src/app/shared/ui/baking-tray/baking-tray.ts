@@ -12,7 +12,7 @@ export const ORDER_STEP_LABELS = ['Gathering ingredients', 'Assembling rolls', '
   selector: 'cb-baking-tray',
   imports: [HeroRoll],
   template: `
-    @for (l of [label()]; track l) { <span class="say">{{ l }}</span> }
+    @if (showLabel()) { @for (l of [label()]; track l) { <span class="say">{{ l }}</span> } }
     <div class="runner"><cb-hero-roll class="runner-roll" [shadow]="false" label="" aria-hidden="true" /></div>
     <div class="pan"></div>
     <div class="stops" aria-hidden="true">
@@ -34,6 +34,8 @@ export const ORDER_STEP_LABELS = ['Gathering ingredients', 'Assembling rolls', '
 export class BakingTray {
   readonly step = input(1, { transform: (v: number) => Math.min(4, Math.max(1, Math.round(v))) });
   readonly label = input<string>(ORDER_STEP_LABELS[0]);
+  /** Show the step text bubble above the roll (it stays available to screen readers either way). */
+  readonly showLabel = input(true);
   readonly ariaLabel = input('Order progress');
   protected readonly progress = computed(() => (this.step() - 1) / 3);
 }

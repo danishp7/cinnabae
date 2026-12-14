@@ -1,7 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { CbButton, CbHl, PillToggle, PillOption } from '../../shared/ui';
+import { CbButton, PillToggle, PillOption } from '../../shared/ui';
 import { OrderMode } from '../../core/order.types';
+import { checkEmail, isPkMobile, pkFormat } from '../../core/contact-format';
+import { encodePlusCode } from '../../core/plus-code';
 import { SITE } from '../../core/site.config';
 import { orderErrorText } from './order.errors';
 import { OrderStore } from './order.store';
@@ -10,9 +12,9 @@ import { OrderStore } from './order.store';
 /** Step 3: who and where. Submitting creates the timed hold. */
 @Component({
   selector: 'cb-details-step',
-  imports: [CbButton, CbHl, PillToggle],
+  imports: [CbButton, PillToggle],
   template: `
-    <h2>Where are they <cb-hl>going?</cb-hl></h2>
+    <div class="step-title">Where are they going?</div>
     <cb-pill-toggle [options]="modes" [(value)]="mode" ariaLabel="Delivery or pickup" />
 
     <form (submit)="submit($event)" novalidate autocomplete="on">
@@ -23,27 +25,40 @@ import { OrderStore } from './order.store';
           <input id="fLast" type="text" autocomplete="family-name" maxlength="60" [value]="store.last()" (input)="store.last.set(val($event))"></div>
       </div>
       <div class="field"><label for="fPhone">Cellphone</label>
-        <input id="fPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="03XX XXXXXXX" maxlength="20" [value]="store.phone()" (input)="store.phone.set(val($event))"></div>
+        <div class="pfx"><span aria-hidden="true">+92</span>
+          <input id="fPhone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="3XX XXXXXXX" maxlength="14" aria-label="Cellphone, after +92"
+                 [value]="store.phone()" (input)="onPhone($event, store.phone)"></div></div>
       <div class="field"><label for="fAlt">Alternative cellphone <i>optional</i></label>
-        <input id="fAlt" type="tel" inputmode="tel" maxlength="20" [value]="store.alt()" (input)="store.alt.set(val($event))"></div>
+        <div class="pfx"><span aria-hidden="true">+92</span>
+          <input id="fAlt" type="tel" inputmode="numeric" autocomplete="off" placeholder="3XX XXXXXXX" maxlength="14" aria-label="Alternative cellphone, after +92"
+                 [value]="store.alt()" (input)="onPhone($event, store.alt)"></div></div>
       <div class="field"><label for="fEmail">Email <i>optional</i></label>
-        <input id="fEmail" type="email" autocomplete="email" maxlength="120" [value]="store.email()" (input)="store.email.set(val($event))"></div>
+        <input id="fEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="120" placeholder="name@gmail.com"
+               [value]="store.email()" (input)="store.email.set(val($event))" (blur)="emailTouched.set(true)" [attr.aria-invalid]="emailTouched() && emailMsg() ? 'true' : null">
+        @if (emailTouched() && emailMsg()) { <p class="ferr" role="alert">{{ emailMsg() }}</p> }</div>
 
       @if (mode() === 'delivery') {
         <div class="field"><label for="fAddr">Address</label>
           <textarea id="fAddr" autocomplete="street-address" maxlength="300" placeholder="House no., street, area"
                     [value]="store.address()" (input)="store.address.set(val($event))"></textarea></div>
         <div class="field"><label for="fCity">City</label>
-          <input id="fCity" type="text" maxlength="60" [value]="store.city()" (input)="store.city.set(val($event))"></div>
-        <button class="linkbtn" type="button" [disabled]="store.loc().state === 'loading'" (click)="store.useMyLocation()">{{ locLabel() }}</button>
-        <p class="small">{{ locHelp() }}</p>
-        <p class="small">{{ riderNote }}</p>
+          <input id="fCity" type="text" maxlength="60" [value]="store.city()" (input)="store.city.set(val($event))" (blur)="fixCity()"></div>
+        <div class="note loc">
+          @if (locCode(); as c) {
+            <p class="locline"><button class="linkbtn" type="button" title="Tap to refresh your location" [disabled]="store.loc().state === 'loading'" (click)="store.useMyLocation()">Location saved</button>
+              · <b>{{ c.code }}</b> · accurate to {{ c.meters }} m.</p>
+          } @else {
+            <button class="linkbtn" type="button" [disabled]="store.loc().state === 'loading'" (click)="store.useMyLocation()">{{ locLabel() }}</button>
+            <p>{{ locHelp() }}</p>
+          }
+        </div>
       } @else {
         <div class="note">{{ pickupNote }}</div>
       }
 
       @if (error()) { <p class="err" role="alert">{{ error() }}</p> }
-      <button cbBtn type="submit" [disabled]="busy()">{{ busy() ? 'Holding your rolls…' : 'Hold my rolls and continue to bank payment' }}</button>
+      <button cbBtn type="submit" [disabled]="busy() || missing().length > 0">{{ busy() ? 'Holding your rolls…' : 'Hold my rolls and continue to bank payment' }}</button>
+      @if (missing().length) { <p class="small need">Still needed: {{ missing().join(', ') }}.</p> }
       <p class="small" style="text-align:center;margin-top:10px">We hold your rolls for {{ store.settings().hold_minutes }} minutes while you pay.</p>
     </form>
   `,
@@ -53,21 +68,43 @@ export class DetailsStep {
   protected readonly store = inject(OrderStore);
   private readonly router = inject(Router);
 
-  protected readonly riderNote = SITE.riderNote;
   protected readonly pickupNote = SITE.pickupNote;
   protected readonly modes: PillOption<OrderMode>[] = [{ value: 'delivery', label: 'Delivery' }, { value: 'pickup', label: 'Pick up' }];
   protected readonly error = signal('');
   protected readonly busy = signal(false);
 
   protected readonly mode = this.store.mode;
+  protected readonly emailTouched = signal(false);
+  protected readonly emailMsg = computed(() => checkEmail(this.store.email()).message);
   protected readonly locLabel = computed(() => {
     switch (this.store.loc().state) {
       case 'loading': return 'Getting location…';
-      case 'ok': return 'Location added ✓ (tap to refresh)';
+      case 'ok': return 'Location saved ✓ (tap to refresh)';
       case 'denied': return 'Location is blocked. Tap to retry';
       case 'failed': return 'Could not get location. Tap to retry';
       default: return 'Use my current location';
     }
+  });
+  /** Plus Code of the saved location, shown once we have a fix (e.g. 8J3PC7C8+V7W). */
+  protected readonly locCode = computed(() => {
+    const l = this.store.loc();
+    return l.state === 'ok' && l.lat !== undefined && l.lng !== undefined
+      ? { code: encodePlusCode(l.lat, l.lng), meters: Math.round(l.accuracy ?? 0) } : null;
+  });
+  /** What is still missing before the rolls can be held. Empty means the button is ready. */
+  protected readonly missing = computed(() => {
+    const s = this.store;
+    const m: string[] = [];
+    if (!s.first().trim()) m.push('first name');
+    if (!isPkMobile(s.phone())) m.push('cellphone');
+    if (s.alt().trim() && !isPkMobile(s.alt())) m.push('a valid alternative cellphone');
+    if (!checkEmail(s.email()).ok) m.push('a valid email');
+    if (s.mode() === 'delivery') {
+      if (!s.address().trim()) m.push('address');
+      if (!s.city().trim()) m.push('city');
+      if (s.loc().state !== 'ok') m.push('your current location');
+    }
+    return m;
   });
   protected readonly locHelp = computed(() =>
     this.store.loc().state === 'denied'
@@ -76,12 +113,26 @@ export class DetailsStep {
 
   protected val(e: Event) { return (e.target as HTMLInputElement).value; }
 
+  /** We deliver in Lahore, so an empty city goes back to Lahore. */
+  protected fixCity() { if (!this.store.city().trim()) this.store.city.set(SITE.city); }
+
+  /** Digits only, shown as "xxx xxxxxxx" after the fixed +92. */
+  protected onPhone(e: Event, target: { set(v: string): void }) {
+    const input = e.target as HTMLInputElement;
+    const v = pkFormat(input.value);
+    input.value = v;     // also strips letters the signal would otherwise not re-render
+    target.set(v);
+  }
+
   protected async submit(e: Event) {
     e.preventDefault();
     this.error.set('');
     const s = this.store;
     if (!s.first().trim()) return this.error.set('Please enter your first name.');
-    if (s.phone().replace(/\D/g, '').length < 10) return this.error.set('Please enter a valid cellphone number.');
+    if (!isPkMobile(s.phone())) return this.error.set('Please enter a valid cellphone number, like +92 300 1234567.');
+    if (s.alt().trim() && !isPkMobile(s.alt())) return this.error.set('The alternative cellphone is not valid. Use +92 3XX XXXXXXX or leave it empty.');
+    const em = checkEmail(s.email());
+    if (!em.ok) { this.emailTouched.set(true); return this.error.set(em.message); }
     if (s.mode() === 'delivery' && !s.address().trim()) return this.error.set('Please add your delivery address.');
     if (s.count() === 0) return this.error.set('Your cart is empty.');
     this.busy.set(true);

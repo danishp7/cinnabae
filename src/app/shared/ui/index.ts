@@ -1,5 +1,5 @@
+export * from './backdrop/backdrop';
 export * from './baking-tray/baking-tray';
-export * from './brand-header/brand-header';
 export * from './cb-button/cb-button';
 export * from './cb-hl/cb-hl';
 export * from './confirm-modal/confirm-modal';

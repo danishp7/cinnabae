@@ -4,8 +4,8 @@
   color-scheme: light;
 
   // Surfaces
-  --bg: #DDC2B5;
-  --card: #EDDACF;
+  --bg: #FFF1DC; // locked in (cream). The first design used tan #DDC2B5.
+  --card: #F8DDB5;
   --tint: #D4B7A9;
   --note: #E8BEA8;
 
@@ -24,10 +24,15 @@
   --pale: #FFD6E8;
   --gold: #F2A33A;
   --gold-pale: #E8BEA8;
+  --peach: #FFE2B0;
 
   // Status
   --ok: #1C7C45;
   --bad: #B3261E;
+  // Darker twins for small text on the cocoa backgrounds (>= 4.5:1). The brand tones stay for fills and large type.
+  --pink-text: #980E4B;
+  --ok-text: #0F5A31;
+  --bad-text: #951B15;
   --blue: #2B6CB0;
   --on-solid: #FFFFFF;
   --wa: #17803F;

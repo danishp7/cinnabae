@@ -13,7 +13,7 @@ type Tab = 'orders' | 'days' | 'settings';
   selector: 'cb-admin-page',
   imports: [RouterLink, OrdersTab, DaysTab, SettingsTab],
   template: `
-    <div class="wrap wrap--wide adm">
+    <main class="wrap wrap--wide adm">
       @switch (api.auth()) {
         @case ('unknown') { <p class="muted" style="padding-top:24px">Loading…</p> }
         @case ('out') {
@@ -42,7 +42,7 @@ type Tab = 'orders' | 'days' | 'settings';
           @if (tab() === 'settings') { <cb-settings-tab /> }
         }
       }
-    </div>
+    </main>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

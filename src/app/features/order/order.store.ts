@@ -1,4 +1,5 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
+import { pkE164 } from '../../core/contact-format';
 import { GeoService } from '../../core/geo.service';
 import { OrderApi } from '../../core/order.api';
 import {
@@ -67,10 +68,13 @@ export class OrderStore {
     try { this.settings.set(await this.api.appSettings()); } catch { /* defaults are fine */ }
   }
 
-  async loadDays(): Promise<void> {
-    this.days.set(null);
+  /** The customer page shows at most the next 6 configured days (all of them when fewer are configured). */
+  static readonly MAX_DAYS = 6;
+
+  async loadDays(silent = false): Promise<void> {
+    if (!silent) this.days.set(null);
     try {
-      const days = await this.api.openDays();
+      const days = (await this.api.openDays()).slice(0, OrderStore.MAX_DAYS);
       this.days.set(days);
       const d = this.day();
       if (d && !days.some(x => x.day === d && x.remaining > 0)) this.day.set(null);
@@ -120,7 +124,7 @@ export class OrderStore {
     const hold = await this.api.createHold({
       day, mode: this.mode(), items,
       first: this.first().trim(), last: this.last().trim(),
-      phone: this.phone().trim(), alt: this.alt().trim(), email: this.email().trim(),
+      phone: pkE164(this.phone()), alt: pkE164(this.alt()), email: this.email().trim().toLowerCase(),
       address: delivery ? this.address().trim() : undefined,
       city: delivery ? this.city().trim() : undefined,
       lat: delivery && l.state === 'ok' ? l.lat : undefined,

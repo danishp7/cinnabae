@@ -31,22 +31,12 @@ $dur: 1.6s;
 
 .runner {
   position: absolute;
-  top: 30px;
+  top: 38px; // sits on the roller line
   z-index: 2;
   width: var(--R);
   height: var(--R);
   left: calc((100% - var(--R)) * var(--p));
   transition: left $dur $ease;
-  &::after {
-    content: '';
-    position: absolute;
-    left: 4%; right: 4%; bottom: -7px;
-    height: 13px;
-    border-radius: 50%;
-    background: var(--sh);
-    opacity: .55;
-    z-index: -1;
-  }
 }
 .runner-roll {
   width: 100%;

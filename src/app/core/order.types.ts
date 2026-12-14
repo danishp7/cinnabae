@@ -1,3 +1,4 @@
+import { environment } from '../../environments/environment';
 /** Shapes returned by the Supabase RPCs in supabase/migrations/*_init.sql. Keep the two in sync. */
 
 export type OrderStatus = 'held' | 'pending' | 'confirmed' | 'packed' | 'out' | 'delivered' | 'rejected' | 'cancelled';
@@ -10,6 +11,8 @@ export interface OpenDay { day: string; remaining: number; total: number; }   //
 export interface FlavorAvailability {
   flavor_id: string; name: string; description: string;
   price: number; capacity: number; taken: number; remaining: number;
+  /** Path inside the public `flavor-images` bucket; empty means use the default roll picture. */
+  image_path?: string | null;
 }
 
 export interface CartItem { flavor_id: string; qty: number; }
@@ -51,4 +54,9 @@ export class OrderError extends Error {
     readonly flavorId?: string,
     readonly left?: number,
   ) { super(code); }
+}
+
+/** Public URL of a flavor picture, or null when the flavor has none. */
+export function flavorImageUrl(path: string | null | undefined): string | null {
+  return path ? `${environment.supabaseUrl}/storage/v1/object/public/flavor-images/${encodeURIComponent(path)}` : null;
 }

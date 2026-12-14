@@ -11,17 +11,18 @@ import { ChangeDetectionStrategy, Component, input, model } from '@angular/core'
             [attr.aria-label]="'More ' + label()">+</button>
   `,
   styles: `
-    :host { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    :host { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
     button {
-      width: 42px; height: 42px; border-radius: 50%;
+      width: 42px; height: 42px; border-radius: 12px;
       border: var(--border) solid var(--edge); background: var(--card); color: var(--ink);
       font-size: 22px; line-height: 1; cursor: pointer; box-shadow: 2px 2px 0 var(--sh);
       transition: transform .08s, box-shadow .08s;
     }
     button:active:not(:disabled) { transform: translate(2px, 2px); box-shadow: 0 0 0 var(--sh); }
-    .inc { background: var(--pink); color: var(--on-pink); }
+    .inc { background: var(--gold); color: var(--ink); }
     button:disabled { opacity: .3; cursor: not-allowed; box-shadow: none; }
-    output { min-width: 22px; text-align: center; font-weight: 700; font-size: 22px; }
+    /* The count is shown on the flavor picture; keep it for screen readers. */
+    output { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
-export type CbButtonVariant = 'primary' | 'ghost' | 'wa';
+export type CbButtonVariant = 'primary' | 'ghost' | 'wa' | 'gold';
 
 /**
  * The artifact's .btn on a real <button> or <a>, so focus, disabled and links behave natively.

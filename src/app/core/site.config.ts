@@ -4,7 +4,7 @@ export const SITE = {
   city: 'Lahore',
   /** WhatsApp number, digits only with country code (no + or spaces). Placeholder until you set the real one. */
   whatsapp: '923000000000',
-  instagram: 'https://instagram.com/cinnabae',
+  instagram: 'https://instagram.com/cinnabaepk',
   pickupNote: 'Pickup from [your area], Lahore. We will WhatsApp you the exact spot.',
   riderNote: 'Rider will be paid by you.',
   /** Bank lines on the pay screen. Placeholder text until real details are added (skipped for now, as agreed). */

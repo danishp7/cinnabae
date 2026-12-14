@@ -12,9 +12,10 @@ import { OrderStore } from './order.store';
   imports: [CountdownPill, StickerCard, CbButton, ReceiptDrop],
   template: `
     @if (held(); as h) {
+      <div class="step-title">Order Payment<span class="dot" aria-hidden="true">·</span><cb-countdown-pill [expiresAt]="h.hold.expires_at" (expired)="expired.set(true)" /></div>
       <div class="refbox">
-        <div><div class="label" style="margin:0">Your reference</div><div class="ref">{{ h.hold.ref }}</div></div>
-        <cb-countdown-pill [expiresAt]="h.hold.expires_at" (expired)="expired.set(true)" />
+        <div class="label" style="margin:0">Order No.</div>
+        <div class="ref">{{ h.hold.ref }}</div>
       </div>
       <cb-card>
         <div class="label" style="margin-top:0">Transfer exactly</div>
@@ -23,7 +24,11 @@ import { OrderStore } from './order.store';
           @for (p of lines; track p.label; let i = $index) {
             <div class="pay"><span>{{ p.label }}</span>
               <b>{{ p.value }}
-                @if (p.copy) { <button cbBtn variant="ghost" size="sm" type="button" (click)="copy(i)">{{ copied() === i ? 'Copied' : 'Copy' }}</button> }
+                @if (p.copy) { <button cbBtn variant="ghost" size="sm" type="button" class="cp" (click)="copy(i)" [attr.aria-label]="copied() === i ? 'Copied' : 'Copy ' + p.label" [title]="copied() === i ? 'Copied' : 'Copy'">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    @if (copied() === i) { <path d="M5 12.5l4.5 4.5L19 7.5" /> } @else { <rect x="9" y="9" width="11" height="11" rx="2.5" /><path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15" /> }
+                  </svg>
+                </button> }
               </b></div>
           }
         </div>
@@ -46,17 +51,20 @@ import { OrderStore } from './order.store';
       } @else {
         <button cbBtn type="button" [disabled]="!file() || busy()" (click)="submit()">{{ busy() ? 'Uploading…' : "I've sent it, upload receipt" }}</button>
       }
-      <p class="small" style="text-align:center;margin-top:12px">Want to change your order? Use the Redo button. Your rolls go back on sale and you will need to start again.</p>
+      <p class="small" style="text-align:center;margin-top:12px">Want to change your order? Use the Back button. Your rolls go back on sale and you will need to start again.</p>
     } @else {
       <p class="sub">There is no order on hold.</p>
       <button cbBtn type="button" (click)="startOver()">Start a new order</button>
     }
   `,
   styles: `
+    .dot { margin: 0 10px; }
     .pay { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 9px 0; border-top: 2px dashed var(--edge); font-size: 15px; }
     .pay span { color: var(--muted); }
     .pay b { text-align: right; word-break: break-word; min-width: 0; }
     .pay button { margin-left: 8px; }
+    .pay .cp { padding: 6px 10px; line-height: 0; }
+    .pay .cp svg { display: block; }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -103,6 +111,6 @@ export class PayStep {
   protected async startOver() {
     this.store.forgetHold();
     this.store.resetCart();
-    await this.router.navigateByUrl('/');
+    await this.router.navigateByUrl('/order');
   }
 }

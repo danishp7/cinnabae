@@ -28,18 +28,18 @@
   padding: 4px;
   background: var(--card);
   border: var(--border) solid var(--edge);
-  border-radius: 999px;
+  border-radius: var(--radius-md);
   box-shadow: 3px 3px 0 var(--sh);
 
   button {
     border: 0;
-    border-radius: 999px;
+    border-radius: 11px;
     padding: 10px;
     font: 700 16px/1.2 var(--text);
     background: transparent;
     color: var(--ink);
     cursor: pointer;
-    &[aria-pressed='true'] { background: var(--pink); color: var(--on-pink); }
+    &[aria-pressed='true'] { background: var(--gold); color: var(--ink); }
   }
 }
 
