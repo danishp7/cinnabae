@@ -1,6 +1,7 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { pkE164 } from '../../core/contact-format';
 import { GeoService } from '../../core/geo.service';
+import { LoaderService } from '../../core/loader.service';
 import { OrderApi } from '../../core/order.api';
 import {
   AppSettings, CartItem, FlavorAvailability, Hold, OpenDay, OrderMode,
@@ -26,6 +27,7 @@ const KEEP_AFTER_EXPIRY_MS = 2 * 60 * 60 * 1000;
 export class OrderStore {
   private readonly api = inject(OrderApi);
   private readonly geo = inject(GeoService);
+  private readonly loader = inject(LoaderService);
 
   readonly settings = signal<AppSettings>({ hold_minutes: 10, max_per_flavor: 12 });
 
@@ -74,7 +76,7 @@ export class OrderStore {
   async loadDays(silent = false): Promise<void> {
     if (!silent) this.days.set(null);
     try {
-      const days = (await this.api.openDays()).slice(0, OrderStore.MAX_DAYS);
+      const days = (await (silent ? this.api.openDays() : this.loader.run(() => this.api.openDays()))).slice(0, OrderStore.MAX_DAYS);
       this.days.set(days);
       const d = this.day();
       if (d && !days.some(x => x.day === d && x.remaining > 0)) this.day.set(null);
@@ -88,7 +90,7 @@ export class OrderStore {
     const day = this.day();
     if (!day) return;
     this.flavors.set(null);
-    const list = await this.api.availability(day);
+    const list = await this.loader.run(() => this.api.availability(day));
     const max = this.settings().max_per_flavor;
     this.qty.update(q => {
       const next: Record<string, number> = {};

@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '
 import { Meta } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { AdminApi } from '../../core/admin.api';
+import { LoaderService } from '../../core/loader.service';
 import { OrdersTab } from './orders-tab';
 import { DaysTab } from './days-tab';
 import { SettingsTab } from './settings-tab';
@@ -48,6 +49,7 @@ type Tab = 'orders' | 'days' | 'settings';
 })
 export class AdminPage {
   protected readonly api = inject(AdminApi);
+  private readonly loader = inject(LoaderService);
   protected readonly tab = signal<Tab>('orders');
   protected readonly badge = signal(0);
   protected readonly email = signal('');
@@ -68,7 +70,7 @@ export class AdminPage {
     e.preventDefault();
     if (this.busy()) return;
     this.busy.set(true); this.error.set('');
-    const r = await this.api.signIn(this.email().trim(), this.pass());
+    const r = await this.loader.run(() => this.api.signIn(this.email().trim(), this.pass()));
     this.busy.set(false);
     if (r === 'ok') { this.pass.set(''); return; }
     this.error.set(r === 'network' ? 'Could not reach the server. Check your connection.'

@@ -5,6 +5,7 @@ export * from './cb-hl/cb-hl';
 export * from './confirm-modal/confirm-modal';
 export * from './countdown-pill/countdown-pill';
 export * from './hero-roll/hero-roll';
+export * from './loader/loader';
 export * from './pill-toggle/pill-toggle';
 export * from './qty-stepper/qty-stepper';
 export * from './receipt-drop/receipt-drop';

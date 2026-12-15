@@ -1,15 +1,16 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, input, output, signal } from '@angular/core';
 import { compressImage } from '../../../core/image-compress';
 
 /**
- * "Tap to attach your screenshot" drop zone + preview. Emits the COMPRESSED file; uploading happens in the pay step (M5).
- *   <cb-receipt-drop (fileChange)="receipt.set($event)" />
+ * Screenshot picker. Before a file is chosen it is a small "Attach screenshot" badge; after, a box with the thumbnail,
+ * "Screenshot added" and "Tap to change". Emits the COMPRESSED file; uploading happens in the pay step (M5).
+ *   <cb-receipt-drop (fileChange)="receipt.set($event)" (problem)="error.set($event)" />
  */
 @Component({
   selector: 'cb-receipt-drop',
   template: `
-    <label class="drop" [class.busy]="busy()" [class.has]="!!preview() && !busy()">
-      @if (preview() && !busy()) {
+    <label class="drop" [class.busy]="busy()" [class.has]="has()">
+      @if (has()) {
         <img class="th" [src]="preview()" alt="Receipt preview" />
         <span class="t">
           <span class="added">
@@ -19,27 +20,33 @@ import { compressImage } from '../../../core/image-compress';
           <span class="link">Tap to change</span>
         </span>
       } @else {
-        <b>{{ busy() ? 'Preparing your screenshot…' : 'Tap to attach your screenshot' }}</b>
+        @if (!busy()) {
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" /></svg>
+        }
+        {{ busy() ? 'Preparing…' : 'Attach screenshot' }}
       }
       <input type="file" accept="image/*" [disabled]="disabled() || busy()" (change)="pick($event)" />
     </label>
-    @if (error()) { <p class="err">{{ error() }}</p> }
   `,
   styles: `
-    :host { display: block; }
+    :host { display: block; flex: none; }
+    /* Chosen: the box fills the space beside the amount (or its own row when that is too narrow). */
+    :host(.has) { flex: 1 1 280px; max-width: 360px; }
+    /* Before a file is chosen: a small yellow button with a paperclip. */
     .drop {
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
-      margin-top: 6px; padding: 24px 14px; text-align: center; cursor: pointer;
-      border: var(--border) solid var(--edge); border-radius: var(--radius-lg); background: var(--card);
+      display: inline-flex; align-items: center; gap: 5px; padding: 6px 10px; cursor: pointer; white-space: nowrap;
+      border: var(--border) solid var(--edge); border-radius: 12px; background: var(--gold);
+      color: var(--ink); font-size: 13px; font-weight: 700; line-height: 1; box-shadow: 2px 2px 0 var(--sh);
     }
+    .drop:active:not(.has) { transform: translate(2px, 2px); box-shadow: none; }
     .drop.busy { opacity: .7; cursor: progress; }
     .drop:focus-within { outline: 3px solid var(--edge); outline-offset: 3px; }
-    b { font-size: 18px; font-weight: 700; }
-    span { font-size: 13px; color: var(--muted); }
     input { position: absolute; width: 1px; height: 1px; opacity: 0; }
-    .drop.has { flex-direction: row; justify-content: flex-start; text-align: left; gap: 14px; padding: 12px; }
-    .t { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-    .t { align-items: flex-start; gap: 10px; }
+    .drop.has {
+      box-shadow: none; display: flex; align-items: center; gap: 14px; padding: 12px; white-space: normal;
+      border-radius: var(--radius-lg); background: var(--card); font-size: inherit; font-weight: inherit;
+    }
+    .t { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; min-width: 0; }
     .added {
       display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px;
       font-size: 13px; font-weight: 700; color: var(--ink);
@@ -48,15 +55,18 @@ import { compressImage } from '../../../core/image-compress';
     .th { flex: none; width: 64px; height: 84px; object-fit: cover; object-position: top; background: #fff; border: var(--border) solid var(--edge); border-radius: 12px; }
     .link { color: var(--pink); font-size: 14px; font-weight: 700; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
   `,
+  host: { '[class.has]': 'has()' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ReceiptDrop {
   readonly disabled = input(false);
   readonly fileChange = output<File>();
+  /** A message for the customer when the picked file can't be used ('' clears it). Shown by the parent. */
+  readonly problem = output<string>();
 
   protected readonly preview = signal<string | null>(null);
   protected readonly busy = signal(false);
-  protected readonly error = signal('');
+  protected readonly has = computed(() => !!this.preview() && !this.busy());
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.revoke());
@@ -65,12 +75,12 @@ export class ReceiptDrop {
   protected async pick(e: Event) {
     const f = (e.target as HTMLInputElement).files?.[0];
     if (!f) return;
-    this.error.set('');
-    if (!f.type.startsWith('image/')) { this.error.set('Please choose a screenshot or photo.'); return; }
+    this.problem.emit('');
+    if (!f.type.startsWith('image/')) { this.problem.emit('Please choose a screenshot or photo.'); return; }
     this.busy.set(true);
     const small = await compressImage(f);
     this.busy.set(false);
-    if (small.size > 2 * 1024 * 1024) { this.error.set('That image is too large. Please send a screenshot instead.'); return; }
+    if (small.size > 2 * 1024 * 1024) { this.problem.emit('That image is too large. Please send a screenshot instead.'); return; }
     this.revoke();
     this.preview.set(URL.createObjectURL(small));
     this.fileChange.emit(small);

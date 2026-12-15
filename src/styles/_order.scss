@@ -101,8 +101,9 @@ cb-card.flv {
 .refbox { display: block; margin-bottom: 14px; }
 .ref {
   font-family: inherit; font-weight: 700; -webkit-text-stroke: 1px currentColor; display: block; width: 100%; box-sizing: border-box; text-align: center; padding: 6px 12px; font-size: 30px; letter-spacing: .04em; line-height: 1.1;
-  background: var(--gold); color: var(--ink); border: var(--border) solid var(--edge); border-radius: 14px;
-  box-shadow: 3px 3px 0 var(--edge); margin-top: 6px;
+  // Same look as the "Held for" badge (pale fill, flat, rounded square); the big number keeps its own font styling.
+  background: var(--gold-pale); color: var(--ink); border: var(--border) solid var(--edge); border-radius: 12px;
+  margin-top: 6px;
 }
 .amount { font-family: inherit; font-weight: 700; -webkit-text-stroke: 1.4px currentColor; letter-spacing: .02em; font-size: 40px; line-height: 1.1; font-variant-numeric: tabular-nums; }
 

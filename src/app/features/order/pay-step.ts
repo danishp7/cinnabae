@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { CbButton, CountdownPill, ReceiptDrop, StickerCard } from '../../shared/ui';
+import { LoaderService } from '../../core/loader.service';
 import { OrderError } from '../../core/order.types';
 import { SITE, waLink } from '../../core/site.config';
 import { orderErrorText } from './order.errors';
@@ -18,8 +19,13 @@ import { OrderStore } from './order.store';
         <div class="ref">{{ h.hold.ref }}</div>
       </div>
       <cb-card>
-        <div class="label" style="margin-top:0">Transfer exactly</div>
-        <div class="amount">Rs {{ h.hold.total.toLocaleString('en-PK') }}</div>
+        <div class="top" [class.attached]="!!file()">
+          <div class="due">
+            <div class="label">Transfer exactly</div>
+            <div class="amount">Rs {{ h.hold.total.toLocaleString('en-PK') }}</div>
+          </div>
+          <cb-receipt-drop [disabled]="busy() || !!failed()" (fileChange)="file.set($event)" (problem)="error.set($event)" />
+        </div>
         <div style="margin-top:12px">
           @for (p of lines; track p.label; let i = $index) {
             <div class="pay"><span>{{ p.label }}</span>
@@ -38,8 +44,6 @@ import { OrderStore } from './order.store';
         <p class="err">Your {{ minutes() }}-minute hold has run out. If you have already paid, upload your receipt anyway and we will try to keep your order.</p>
       }
 
-      <div class="label">Your transfer receipt</div>
-      <cb-receipt-drop [disabled]="busy() || !!failed()" (fileChange)="file.set($event)" />
       <div class="note"><b>PLEASE NOTE:</b> We check every payment against our bank before confirming.</div>
 
       @if (error()) { <p class="err" role="alert">{{ error() }}
@@ -58,6 +62,16 @@ import { OrderStore } from './order.store';
   `,
   styles: `
     .dot { margin: 0 10px; }
+    /* "Transfer exactly" + amount, with the screenshot badge level with the label (or the chosen-screenshot box beside both). */
+    .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 8px; }
+    .top.attached { align-items: flex-start; }
+    /* The button is taller than the label: its top lines up with the label's top, and it overhangs downwards so the label-to-amount gap stays tight. */
+    .top:not(.attached) cb-receipt-drop { align-self: flex-start; margin: 0 0 -17px; }
+    @media (max-width: 379.98px) { .top { gap: 8px; } .top:not(.attached) cb-receipt-drop { align-self: auto; margin: 0; } }
+    .top .label { margin: 0; }
+    .top:not(.attached) .due { display: contents; }
+    .top:not(.attached) .label { flex: 1 1 auto; }
+    .top:not(.attached) .amount { order: 3; flex: 0 0 100%; }
     .pay { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 9px 0; border-top: 2px dashed var(--edge); font-size: 15px; }
     .pay span { color: var(--muted); }
     .pay b { text-align: right; word-break: break-word; min-width: 0; }
@@ -72,6 +86,7 @@ import { OrderStore } from './order.store';
 export class PayStep {
   private readonly store = inject(OrderStore);
   private readonly router = inject(Router);
+  private readonly loader = inject(LoaderService);
 
   protected readonly lines = SITE.payment;
   protected readonly held = computed(() => this.store.stored());
@@ -99,7 +114,7 @@ export class PayStep {
     this.busy.set(true);
     this.error.set('');
     try {
-      const ref = await this.store.submitReceipt(f);
+      const ref = await this.loader.run(() => this.store.submitReceipt(f));
       await this.router.navigate(['/o', ref], { replaceUrl: true });
     } catch (e) {
       this.error.set(orderErrorText(e));

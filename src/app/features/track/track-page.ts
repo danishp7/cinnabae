@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
+import { LoaderService } from '../../core/loader.service';
 import { OrderApi } from '../../core/order.api';
 import { TrackedOrder } from '../../core/order.types';
 import { SITE, waLink } from '../../core/site.config';
@@ -83,7 +84,9 @@ const FINAL = ['delivered', 'cancelled', 'rejected'];
   `,
   styles: `
     .receipt-wrap { position: relative; margin-top: 22px; }
-    .receipt-wrap.has-logo { margin-top: 56px; }
+    /* The roll logo sits where the wordmark sits on the order pages (20px from the top, 40px on taller screens). */
+    .receipt-wrap.has-logo { margin-top: 66px; }
+    @media (min-height: 801px) { .receipt-wrap.has-logo { margin-top: 86px; } }
     .logo { position: absolute; left: 50%; top: -46px; z-index: 1; width: 88px; transform: translateX(-50%); border-radius: 50%; background: var(--bg); box-shadow: 0 0 0 7px var(--bg); }
     cb-card.receipt { display: block; border-radius: 28px; padding: 18px; }
     .has-logo cb-card.receipt { padding-top: 56px; }
@@ -102,6 +105,7 @@ const FINAL = ['delivered', 'cancelled', 'rejected'];
 })
 export class TrackPage {
   private readonly api = inject(OrderApi);
+  private readonly loader = inject(LoaderService);
   private readonly store = inject(OrderStore);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -157,7 +161,10 @@ export class TrackPage {
     const token = this.store.tokenFor(this.ref);
     if (!token) { this.state.set('missing'); return; }
     try {
-      const o = await this.api.trackOrder(this.ref, token);
+      const first = !this.order();
+      if (first) this.loader.begin();
+      let o: TrackedOrder | null;
+      try { o = await this.api.trackOrder(this.ref, token); } finally { if (first) this.loader.end(); }
       if (!o) { this.state.set('missing'); return; }
       this.order.set(o);
       this.state.set('ok');

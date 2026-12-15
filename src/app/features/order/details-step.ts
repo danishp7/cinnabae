@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { CbButton, PillToggle, PillOption } from '../../shared/ui';
+import { LoaderService } from '../../core/loader.service';
 import { OrderMode } from '../../core/order.types';
 import { checkEmail, isPkMobile, pkFormat } from '../../core/contact-format';
 import { encodePlusCode } from '../../core/plus-code';
@@ -71,6 +72,7 @@ import { OrderStore } from './order.store';
 export class DetailsStep {
   protected readonly store = inject(OrderStore);
   private readonly router = inject(Router);
+  private readonly loader = inject(LoaderService);
 
   protected readonly pickupNote = SITE.pickupNote;
   protected readonly modes: PillOption<OrderMode>[] = [{ value: 'delivery', label: 'Delivery' }, { value: 'pickup', label: 'Pick up' }];
@@ -141,7 +143,7 @@ export class DetailsStep {
     if (s.count() === 0) return this.error.set('Your cart is empty.');
     this.busy.set(true);
     try {
-      await s.createHold();
+      await this.loader.run(() => s.createHold());
       await this.router.navigateByUrl('/order/pay');
     } catch (err) {
       this.error.set(orderErrorText(err, s.flavors() ?? []));
