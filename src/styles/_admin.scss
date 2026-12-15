@@ -1,58 +1,109 @@
-// Admin page styles, ported from the artifact's #adm block. Everything lives under .adm so nothing leaks to customers.
+// Admin page styles. Same look as the customer app: gold buttons, sticker cards, rounded-square badges, 3px cocoa outlines.
+// Everything lives under .adm so nothing leaks to customers.
 @use 'mixins' as *;
 
 .adm { padding-top: 12px; }
 .adm header { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; gap: 10px; flex-wrap: wrap; }
-.adm h1 { font-size: 24px; margin: 0; }
-.adm h2 { font-size: 18px; margin: 20px 0 8px; }
-.adm .card { border-width: 2px; border-radius: 16px; padding: 14px; margin-bottom: 14px; box-shadow: 3px 3px 0 var(--sh); }
-.adm input, .adm select {
-  width: 100%; padding: 10px 12px; font: 500 16px/1.4 var(--text); color: var(--ink);
-  background: var(--card); border: 2px solid var(--edge); border-radius: 12px;
+// Page title: the same type as the customer step titles, a little larger.
+.adm h1 {
+  font-family: var(--text); font-size: 20px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em;
+  line-height: 1.2; margin: 0; color: var(--ink);
 }
-.adm label { display: block; margin: 10px 0 4px; font-size: 13px; font-weight: 700; }
-.adm label.inline, .adm .chips label { display: flex; align-items: center; gap: 6px; margin: 0; font-weight: 500; }
-.adm label.inline input, .adm .chips input { width: auto; accent-color: var(--pink); }
+// Section titles read like the customer step titles.
+.adm h2 {
+  font-family: var(--text); font-size: 16px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em;
+  line-height: 1.3; margin: 22px 0 10px; color: var(--ink);
+}
+.adm .card h2:first-child { margin-top: 0; }
+.adm .card { @include sticker; padding: 16px; margin-bottom: 16px; }
+
+// Fields: same as the customer form.
+.adm input, .adm select {
+  width: 100%; padding: 12px 14px; font: 500 16px/1.4 var(--text); color: var(--ink);
+  background: var(--card); border: var(--border) solid var(--edge); border-radius: var(--radius-md);
+  &:focus { outline: none; box-shadow: 3px 3px 0 var(--gold); }
+}
+.adm .card input, .adm .card select { background: var(--bg); }
+.adm label { display: block; margin: 12px 0 5px; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+.adm label.inline, .adm .chips label { display: flex; align-items: center; gap: 8px; margin: 0; font-weight: 500; text-transform: none; letter-spacing: 0; font-size: 14px; }
+.adm label.inline input, .adm .chips input { width: auto; accent-color: var(--ink); }
+
+// Buttons: yellow, rounded square, hard shadow (the small customer button).
 .adm button {
-  padding: 9px 16px; font: 700 15px/1.2 var(--text); color: var(--on-pink); cursor: pointer;
-  background: var(--pink); border: 2px solid var(--edge); border-radius: 999px; box-shadow: 2px 2px 0 var(--sh);
-  &:active:not(:disabled) { transform: translate(2px, 2px); box-shadow: none; }
-  &:disabled { opacity: .4; cursor: not-allowed; }
-  &.ghost { background: var(--card); color: var(--ink); }
-  &.ok { background: var(--ok); color: var(--on-solid); }
-  &.bad { background: var(--bad); color: var(--on-solid); }
-  &.blue { background: var(--blue); color: var(--on-solid); }
+  padding: 8px 14px; font: 700 14px/1.2 var(--text); color: var(--ink); cursor: pointer;
+  background: var(--gold); border: var(--border) solid var(--edge); border-radius: 12px; box-shadow: 2px 2px 0 var(--sh);
+  @include pressable(2px);
+  &:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
+  &.ghost { background: var(--peach); }
+  &.ok, &.blue { background: var(--gold); }
+  &.bad { background: var(--pill-rejected); }
   &.linkish { padding: 0; background: none; border: 0; box-shadow: none; color: var(--pink-text); text-decoration: underline; font-size: 13px; }
 }
 .adm .abtn {
-  display: inline-block; padding: 9px 16px; font-weight: 700; text-decoration: none; color: var(--on-wa);
-  background: var(--wa); border: 2px solid var(--edge); border-radius: 999px; box-shadow: 2px 2px 0 var(--sh);
+  display: inline-block; padding: 8px 14px; font: 700 14px/1.2 var(--text); text-decoration: none; color: var(--on-wa);
+  background: var(--wa); border: var(--border) solid var(--edge); border-radius: 12px; box-shadow: 2px 2px 0 var(--sh);
 }
-.adm .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
-.adm .tabs button { background: var(--card); color: var(--ink); }
-.adm .tabs button.on { background: var(--pink); color: var(--on-pink); }
+
+// Tabs: the segmented yellow selector.
+.adm .tabs {
+  display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; padding: 4px;
+  background: var(--card); border: var(--border) solid var(--edge); border-radius: var(--radius-md); box-shadow: 3px 3px 0 var(--sh);
+  button {
+    flex: 1 1 auto; padding: 9px 12px; background: transparent; color: var(--ink); border: 0; border-radius: 11px; box-shadow: none; font-size: 15px;
+    &.on { background: var(--gold); }
+    &:active:not(:disabled) { transform: none; }
+  }
+}
+
+// Badges: the rounded square of the "Held for" badge.
 .adm .pill {
-  display: inline-block; padding: 2px 10px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em;
-  background: var(--soft); border: 2px solid var(--edge); border-radius: 999px;
+  display: inline-block; padding: 3px 10px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--ink);
+  background: var(--gold-pale); border: 2px solid var(--edge); border-radius: 12px;
   &.pending { background: var(--pill-pending); }
   &.confirmed, &.packed { background: var(--pill-confirmed); }
   &.out, &.delivered { background: var(--pill-delivered); }
   &.rejected { background: var(--pill-rejected); }
 }
 .adm .toprow { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-.adm .aref { font-weight: 700; font-size: 18px; letter-spacing: .06em; color: var(--pink-text); }
+.adm .aref {
+  display: inline-block; padding: 2px 10px; font-weight: 700; font-size: 18px; letter-spacing: .06em; color: var(--ink);
+  -webkit-text-stroke: .5px currentColor; background: var(--gold-pale); border: 2px solid var(--edge); border-radius: 12px;
+}
 .adm .muted { color: var(--muted); font-size: 13px; }
-.adm .items { margin: 8px 0; padding: 8px 12px; background: var(--tint); border: 2px dashed var(--edge); border-radius: 12px; }
-.adm .acts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
-.adm .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+// Dotted boxes, like the customer "PLEASE NOTE".
+.adm .items { margin: 10px 0; padding: 10px 14px; background: var(--bg); border: var(--border) dotted var(--edge); border-radius: var(--radius-md); font-size: 14px; }
+.adm .fareline { margin-top: 6px; font-size: 14px; }
+.adm .fareline b { color: var(--pink-text); }
+.adm .acts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+.adm .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
 @media (max-width: 420px) { .adm .grid { grid-template-columns: 1fr; } }
-.adm .chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0; }
-.adm .chips label { background: var(--card); border: 2px solid var(--edge); border-radius: 999px; padding: 6px 12px; }
-.adm .okmsg { color: var(--ok-text); font-weight: 700; margin: 8px 0; }
-.adm .rcpt { display: block; max-width: 100%; max-height: 360px; margin-top: 8px; border: 2px solid var(--edge); border-radius: 12px; }
-.adm .banner { margin-bottom: 12px; padding: 8px 12px; font-size: 14px; background: var(--note); border: 2px solid var(--edge); border-radius: 12px; }
-.adm a:not(.abtn) { color: var(--pink-text); }
+.adm .chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0; }
+.adm .chips label { background: var(--bg); border: 2px solid var(--edge); border-radius: 12px; padding: 6px 12px; }
+.adm .okmsg { color: var(--ok-text); font-weight: 700; margin: 10px 2px; }
+.adm .rcpt { display: block; max-width: 100%; max-height: 360px; margin-top: 10px; border: var(--border) solid var(--edge); border-radius: var(--radius-md); }
+.adm .banner { margin-bottom: 14px; padding: 10px 14px; font-size: 14px; background: var(--bg); border: var(--border) dotted var(--edge); border-radius: var(--radius-md); }
+.adm a:not(.abtn) { color: var(--pink-text); font-weight: 700; }
 
 .adm .picrow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
 .adm .picrow img { width: 56px; height: 56px; object-fit: cover; border-radius: 12px; border: 2px solid var(--edge); }
 .adm .picrow input[type='file'] { width: auto; max-width: 100%; }
+.adm .picrow input[type='text'] { flex: 1 1 160px; width: auto; }
+
+// "Choose file": the same yellow rounded-square button as everywhere else.
+.adm input[type='file'] {
+  padding: 0; border: 0; background: none; border-radius: 0; box-shadow: none; font: 500 14px/1.2 var(--text); color: var(--muted);
+  &::file-selector-button {
+    margin-right: 10px; padding: 8px 14px; font: 700 14px/1.2 var(--text); color: var(--ink); cursor: pointer;
+    background: var(--gold); border: var(--border) solid var(--edge); border-radius: 12px; box-shadow: 2px 2px 0 var(--sh);
+  }
+  &:focus { box-shadow: none; }
+}
+.adm .card input[type='file'] { background: none; }
+
+// Items of an order: the same rows as the customer's order summary (picture, name, qty x price, line total).
+.adm .item { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; column-gap: 16px; align-items: center; padding: 12px 0 8px; }
+.adm .item .flv-media, .adm .item .flv-text, .adm .item .flv-price { grid-row: 1; }
+.adm .item .flv-text { grid-column: 2; }
+.adm .item .flv-price { grid-column: 3; }
+.adm .sum { margin: 8px 0 0; padding-top: 14px; border-top: 2px dashed var(--edge); }
+.adm .total.sum { margin: 8px 0 0; }

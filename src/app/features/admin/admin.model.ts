@@ -4,12 +4,16 @@ export interface AdminOrder {
   id: string; ref: string; day: string; status: OrderStatus; mode: OrderMode;
   first_name: string; last_name: string; phone: string; alt_phone: string; email: string;
   address: string; city: string; lat: number | null; lng: number | null; accuracy_m: number | null;
-  receipt_path: string | null; total: number; created_at: string; expires_at: string | null;
+  receipt_path: string | null; total: number; fare_low: number | null; fare_high: number | null; fare_km: number | null; created_at: string; expires_at: string | null;
   order_items: { flavor_id: string; qty: number; unit_price: number }[];
 }
 
 export interface Flavor { id: string; name: string; description: string; price: number; active: boolean; sort: number; image_path?: string | null; }
-export interface Settings { hold_minutes: number; max_per_flavor: number; }
+export interface Settings {
+  hold_minutes: number; max_per_flavor: number;
+  kitchen_lat: number; kitchen_lng: number;
+  fare_low_rate: number; fare_high_rate: number; fare_detour: number; fare_round: number; fare_max_km: number;
+}
 
 export const FILTERS: { key: OrderStatus | 'all'; label: string }[] = [
   { key: 'pending', label: 'To confirm' }, { key: 'confirmed', label: 'Baking' }, { key: 'packed', label: 'Packed' },

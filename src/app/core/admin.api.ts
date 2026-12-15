@@ -95,7 +95,7 @@ export class AdminApi {
     return path;
   }
   async settings(): Promise<Settings> {
-    const { data, error } = await this.sb.client.from('settings').select('hold_minutes, max_per_flavor').eq('id', true).single();
+    const { data, error } = await this.sb.client.from('settings').select('hold_minutes, max_per_flavor, kitchen_lat, kitchen_lng, fare_low_rate, fare_high_rate, fare_detour, fare_round, fare_max_km').eq('id', true).single();
     if (error) throw error;
     return data as Settings;
   }

@@ -56,6 +56,9 @@ textarea:focus-visible, select:focus-visible {
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .sub { position: relative; z-index: 1; }
 
+// No double-tap zoom on buttons, links and fields (pinch zoom still works).
+html, body, * { touch-action: manipulation; }
+
 // No visible scrollbars anywhere (pages, address box, dialogs). Content still scrolls with touch, wheel and keys.
 * { scrollbar-width: none; }
 *::-webkit-scrollbar { display: none; }

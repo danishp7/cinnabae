@@ -27,6 +27,20 @@ cb-card.flv {
   padding: 14px; margin-bottom: 14px;
   cb-qty-stepper { grid-column: 3; grid-row: 1 / span 2; align-self: start; }
 }
+// Sold out: grey picture, softened text, a rounded-square badge and a way back to the day step.
+cb-card.flv.sold {
+  .flv-pic { filter: grayscale(1); }
+  .flv-text b, .flv-text span { opacity: .55; }
+}
+.flv-price .soldout {
+  display: inline-block; margin-left: 6px; padding: 3px 10px; vertical-align: middle;
+  border: var(--border) solid var(--edge); border-radius: 12px; background: var(--pill-rejected); color: var(--ink);
+  font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+}
+.flv-try {
+  grid-column: 2; grid-row: 3; justify-self: start; margin-top: 4px; padding: 0; border: 0; background: none; cursor: pointer;
+  font: 700 14px var(--text); color: var(--pink); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px;
+}
 // Picture with a yellow ring and a count badge once the flavor is in the order.
 .flv-media { grid-column: 1; grid-row: 1; position: relative; width: 48px; height: 48px; }
 .flv-media.on::before { content: ''; position: absolute; inset: -5px; border-radius: 16px; border: 3px solid var(--gold); pointer-events: none; }
@@ -46,7 +60,7 @@ cb-card.flv {
   cb-card.flv { column-gap: 14px; }
   cb-card.flv .flv-text { grid-column: 2 / -1; }
   cb-card.flv .flv-price { grid-column: 2 / -1; white-space: nowrap; }
-  cb-card.flv cb-qty-stepper { grid-column: 2 / -1; grid-row: 3; align-self: start; justify-self: start; margin-top: 6px; }
+  cb-card.flv cb-qty-stepper { grid-column: 2 / -1; grid-row: 3; align-self: start; justify-self: start; margin-top: 6px; }  cb-card.flv .flv-try { grid-column: 2 / -1; }
 }
 
 .total {
@@ -123,6 +137,7 @@ cb-card.flv {
 .locbtn:disabled { opacity: .6; cursor: progress; }
 .locbtn svg { flex-shrink: 0; }
 .fare { margin: -8px 0 14px; font-size: 13px; line-height: 1.4; color: var(--pink-text); }
+.fare a { color: var(--pink-text); font-weight: 700; text-decoration: underline; }
 .lochelp { margin: -8px 0 14px; font-size: 13px; line-height: 1.4; color: var(--ink); }
 // Very narrow phones: "accurate to" moves under the coordinates, lined up with the text.
 @media (max-width: 349.98px) {

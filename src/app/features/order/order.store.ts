@@ -4,7 +4,7 @@ import { GeoService } from '../../core/geo.service';
 import { LoaderService } from '../../core/loader.service';
 import { OrderApi } from '../../core/order.api';
 import {
-  AppSettings, CartItem, FlavorAvailability, Hold, OpenDay, OrderMode,
+  AppSettings, CartItem, FareEstimate, FlavorAvailability, Hold, OpenDay, OrderMode,
 } from '../../core/order.types';
 
 export type LocState = 'idle' | 'loading' | 'ok' | 'denied' | 'failed';
@@ -49,6 +49,9 @@ export class OrderStore {
   readonly address = signal('');
   readonly city = signal('Lahore');
   readonly loc = signal<{ state: LocState; lat?: number; lng?: number; accuracy?: number }>({ state: 'idle' });
+
+  /** Rider fare quoted for the shared location. 'error' means the estimate could not be fetched; the order can still go through. */
+  readonly fare = signal<{ state: 'idle' | 'ok' | 'error'; est?: FareEstimate }>({ state: 'idle' });
 
   // Step 4
   readonly stored = signal<StoredHold | null>(null);
@@ -110,9 +113,20 @@ export class OrderStore {
   // ---- location ----
   async useMyLocation(): Promise<void> {
     this.loc.set({ state: 'loading' });
-    const r = await this.geo.locate();
-    if (typeof r === 'string') this.loc.set({ state: r === 'denied' ? 'denied' : 'failed' });
-    else this.loc.set({ state: 'ok', ...r });
+    this.fare.set({ state: 'idle' });
+    // One loader covers the location lookup and the fare request that follows it.
+    await this.loader.run(async () => {
+      const r = await this.geo.locate();
+      if (typeof r === 'string') { this.loc.set({ state: r === 'denied' ? 'denied' : 'failed' }); return; }
+      this.loc.set({ state: 'ok', ...r });
+      await this.loadFare(r.lat, r.lng);
+    });
+  }
+
+  /** Ask the server for the fare range. Never throws: a failure just hides the number. */
+  async loadFare(lat: number, lng: number): Promise<void> {
+    try { this.fare.set({ state: 'ok', est: await this.api.estimateFare(lat, lng) }); }
+    catch { this.fare.set({ state: 'error' }); }
   }
 
   // ---- hold ----
@@ -160,15 +174,19 @@ export class OrderStore {
     return res.ref;
   }
 
+  /** Same as the stored map, but kept in memory too: if the browser refuses to save (private mode, blocked storage), this visit still finds the order it just placed. */
+  private readonly memory = new Map<string, string>();
+
   rememberOrder(ref: string, token: string) {
+    this.memory.set(ref.toUpperCase(), token);
     try {
       const m = this.orders();
-      m[ref] = token;
+      m[ref.toUpperCase()] = token;
       const keep = Object.fromEntries(Object.entries(m).slice(-10));
       localStorage.setItem(ORDERS_KEY, JSON.stringify(keep));
     } catch { /* private mode */ }
   }
-  tokenFor(ref: string): string | null { return this.orders()[ref.toUpperCase()] ?? null; }
+  tokenFor(ref: string): string | null { const r = ref.toUpperCase(); return this.memory.get(r) ?? this.orders()[r] ?? null; }
   private orders(): Record<string, string> {
     try { return JSON.parse(localStorage.getItem(ORDERS_KEY) ?? '{}') as Record<string, string>; } catch { return {}; }
   }
@@ -176,7 +194,7 @@ export class OrderStore {
   forgetHold() { this.stored.set(null); this.write(null); }
 
   /** Back to a blank order (keeps who you are, so a second order is quick). */
-  resetCart() { this.day.set(null); this.qty.set({}); this.flavors.set(null); this.loc.set({ state: 'idle' }); }
+  resetCart() { this.day.set(null); this.qty.set({}); this.flavors.set(null); this.loc.set({ state: 'idle' }); this.fare.set({ state: 'idle' }); }
 
   isHoldLive(now = Date.now()): boolean {
     const s = this.stored();

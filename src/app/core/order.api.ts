@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { SupabaseService } from './supabase.client';
 import {
-  AppSettings, FlavorAvailability, Hold, HoldRequest, OpenDay, OrderError, OrderErrorCode, SubmitResult, TrackedOrder,
+  AppSettings, FareEstimate, FlavorAvailability, Hold, HoldRequest, OpenDay, OrderError, OrderErrorCode, SubmitResult, TrackedOrder,
 } from './order.types';
 
 export const RECEIPT_BUCKET = 'payment-proofs';
@@ -14,6 +14,7 @@ export class OrderApi {
   appSettings(): Promise<AppSettings> { return this.call('app_settings'); }
   openDays(): Promise<OpenDay[]> { return this.call('open_days'); }
   availability(day: string): Promise<FlavorAvailability[]> { return this.call('availability', { p_day: day }); }
+  estimateFare(lat: number, lng: number): Promise<FareEstimate> { return this.call('estimate_fare', { p_lat: lat, p_lng: lng }); }
   createHold(req: HoldRequest): Promise<Hold> { return this.call('create_hold', { p: req }); }
   releaseHold(h: Pick<Hold, 'order_id' | 'token'>): Promise<void> {
     return this.call('release_hold', { p_id: h.order_id, p_token: h.token });
@@ -47,7 +48,7 @@ export class OrderApi {
   }
 }
 
-const KNOWN: OrderErrorCode[] = ['BAD_DAY', 'BAD_PHONE', 'BAD_NAME', 'BAD_ADDRESS', 'BAD_ITEMS', 'TOO_MANY_HOLDS',
+const KNOWN: OrderErrorCode[] = ['BAD_LOCATION', 'TOO_FAR', 'BAD_DAY', 'BAD_PHONE', 'BAD_NAME', 'BAD_ADDRESS', 'BAD_ITEMS', 'TOO_MANY_HOLDS',
   'NOT_FOUND', 'HOLD_EXPIRED', 'BAD_RECEIPT'];
 
 /** 'SOLD_OUT|classic|1' → OrderError('SOLD_OUT', 'classic', 1); 'HOLD_EXPIRED' → OrderError('HOLD_EXPIRED'). */

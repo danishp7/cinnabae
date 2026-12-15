@@ -15,6 +15,9 @@ export interface FlavorAvailability {
   image_path?: string | null;
 }
 
+/** What the server quotes for a delivery location. low/high are null when the place is beyond the delivery limit. */
+export interface FareEstimate { low: number | null; high: number | null; far: boolean; max_km: number; }
+
 export interface CartItem { flavor_id: string; qty: number; }
 
 export interface HoldRequest {
@@ -44,7 +47,7 @@ export interface TrackedOrder {
 
 /** Errors the RPCs raise on purpose. Anything else arrives as 'UNKNOWN'. */
 export type OrderErrorCode =
-  | 'BAD_DAY' | 'BAD_PHONE' | 'BAD_NAME' | 'BAD_ADDRESS' | 'BAD_ITEMS' | 'TOO_MANY_HOLDS'
+  | 'BAD_LOCATION' | 'TOO_FAR' | 'BAD_DAY' | 'BAD_PHONE' | 'BAD_NAME' | 'BAD_ADDRESS' | 'BAD_ITEMS' | 'TOO_MANY_HOLDS'
   | 'SOLD_OUT' | 'NOT_FOUND' | 'HOLD_EXPIRED' | 'BAD_RECEIPT' | 'NETWORK' | 'UNKNOWN';
 
 export class OrderError extends Error {

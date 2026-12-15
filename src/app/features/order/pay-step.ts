@@ -67,11 +67,16 @@ import { OrderStore } from './order.store';
     .top.attached { align-items: flex-start; }
     /* The button is taller than the label: its top lines up with the label's top, and it overhangs downwards so the label-to-amount gap stays tight. */
     .top:not(.attached) cb-receipt-drop { align-self: flex-start; margin: 0 0 -17px; }
-    @media (max-width: 379.98px) { .top { gap: 8px; } .top:not(.attached) cb-receipt-drop { align-self: auto; margin: 0; } }
     .top .label { margin: 0; }
     .top:not(.attached) .due { display: contents; }
     .top:not(.attached) .label { flex: 1 1 auto; }
     .top:not(.attached) .amount { order: 3; flex: 0 0 100%; }
+    /* Phones under 400px wide: label, then the amount, then the attach button below the amount. */
+    @media (max-width: 399.98px) {
+      .top:not(.attached) .label { flex: 0 0 100%; }
+      .top:not(.attached) .amount { order: 0; }
+      .top:not(.attached) cb-receipt-drop { align-self: flex-start; margin: 10px 0 0; }
+    }
     .pay { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 9px 0; border-top: 2px dashed var(--edge); font-size: 15px; }
     .pay span { color: var(--muted); }
     .pay b { text-align: right; word-break: break-word; min-width: 0; }

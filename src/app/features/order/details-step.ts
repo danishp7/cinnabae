@@ -2,10 +2,10 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { Router } from '@angular/router';
 import { CbButton, PillToggle, PillOption } from '../../shared/ui';
 import { LoaderService } from '../../core/loader.service';
-import { OrderMode } from '../../core/order.types';
+import { OrderError, OrderMode } from '../../core/order.types';
 import { checkEmail, isPkMobile, pkFormat } from '../../core/contact-format';
 import { encodePlusCode } from '../../core/plus-code';
-import { SITE } from '../../core/site.config';
+import { SITE, waLink } from '../../core/site.config';
 import { orderErrorText } from './order.errors';
 import { OrderStore } from './order.store';
 
@@ -25,7 +25,13 @@ import { OrderStore } from './order.store';
         @if (locCode(); as c) { <span class="acc"><span class="sep" aria-hidden="true">·</span> accurate to {{ c.meters }} m.</span> }
       </div>
       @if (locCode()) {
-        <p class="fare">Rider fare is approximately 400. But actual fare may be varied.</p>
+        @if (far(); as km) {
+          <p class="fare">Sorry, your location is more than {{ km }} km from us, outside our delivery area. <a [href]="wa" target="_blank" rel="noopener">Message us on WhatsApp</a> and we will see what we can do.</p>
+        } @else if (fareText(); as t) {
+          <p class="fare">Rider fare is approximately {{ t }}. But actual fare may be varied.</p>
+        } @else {
+          <p class="fare">Rider fare depends on the distance and is confirmed on WhatsApp. Actual fare may be varied.</p>
+        }
       } @else if (store.loc().state === 'denied') {
         <p class="lochelp">{{ locHelp() }}</p>
       }
@@ -41,13 +47,13 @@ import { OrderStore } from './order.store';
         <div class="field"><label for="fLast">Last name</label>
           <input id="fLast" type="text" autocomplete="family-name" maxlength="60" [value]="store.last()" (input)="store.last.set(val($event))"></div>
       </div>
-      <div class="field"><label for="fPhone">Cellphone</label>
+      <div class="field"><label for="fPhone">Phone No.</label>
         <div class="pfx"><span aria-hidden="true">+92</span>
-          <input id="fPhone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="3XX XXXXXXX" maxlength="14" aria-label="Cellphone, after +92"
+          <input id="fPhone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="3XX XXXXXXX" maxlength="14" aria-label="Phone No., after +92"
                  [value]="store.phone()" (input)="onPhone($event, store.phone)"></div></div>
-      <div class="field"><label for="fAlt">Alternative cellphone <i>optional</i></label>
+      <div class="field"><label for="fAlt">Alternative phone no. <i>optional</i></label>
         <div class="pfx"><span aria-hidden="true">+92</span>
-          <input id="fAlt" type="tel" inputmode="numeric" autocomplete="off" placeholder="3XX XXXXXXX" maxlength="14" aria-label="Alternative cellphone, after +92"
+          <input id="fAlt" type="tel" inputmode="numeric" autocomplete="off" placeholder="3XX XXXXXXX" maxlength="14" aria-label="Alternative phone no., after +92"
                  [value]="store.alt()" (input)="onPhone($event, store.alt)"></div></div>
       <div class="field"><label for="fEmail">Email <i>optional</i></label>
         <input id="fEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="120" placeholder="name@gmail.com"
@@ -62,9 +68,9 @@ import { OrderStore } from './order.store';
           <input id="fCity" type="text" maxlength="60" [value]="store.city()" (input)="store.city.set(val($event))" (blur)="fixCity()"></div>
       }
 
+      <div class="note"><b>PLEASE NOTE:</b> We hold your rolls for {{ store.settings().hold_minutes }} minutes while you pay.</div>
       @if (error()) { <p class="err" role="alert">{{ error() }}</p> }
       <button cbBtn type="submit" [disabled]="busy() || missing().length > 0">{{ busy() ? 'Holding your rolls…' : 'Hold my rolls and continue to bank payment' }}</button>
-      <div class="note"><b>PLEASE NOTE:</b> We hold your rolls for {{ store.settings().hold_minutes }} minutes while you pay.</div>
     </form>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -75,6 +81,7 @@ export class DetailsStep {
   private readonly loader = inject(LoaderService);
 
   protected readonly pickupNote = SITE.pickupNote;
+  protected readonly wa = waLink('Hi! I would like to order cinnamon rolls, but my location is outside the delivery area.');
   protected readonly modes: PillOption<OrderMode>[] = [{ value: 'delivery', label: 'Delivery' }, { value: 'pickup', label: 'Pick up' }];
   protected readonly error = signal('');
   protected readonly busy = signal(false);
@@ -97,25 +104,39 @@ export class DetailsStep {
     return l.state === 'ok' && l.lat !== undefined && l.lng !== undefined
       ? { code: encodePlusCode(l.lat, l.lng), meters: Math.round(l.accuracy ?? 0) } : null;
   });
+  /** "Rs 100 to Rs 160" (or "Rs 100" when both ends match); null when there is no quote. */
+  protected readonly fareText = computed(() => {
+    const f = this.store.fare();
+    const e = f.state === 'ok' ? f.est : undefined;
+    if (!e || e.far || e.low === null || e.high === null) return null;
+    const rs = (n: number) => `Rs ${n.toLocaleString('en-PK')}`;
+    return e.low === e.high ? rs(e.low) : `${rs(e.low)} to ${rs(e.high)}`;
+  });
+  /** The delivery limit in km when the location is beyond it, otherwise null. */
+  protected readonly far = computed(() => {
+    const f = this.store.fare();
+    return f.state === 'ok' && f.est?.far ? f.est.max_km : null;
+  });
   /** What is still missing before the rolls can be held. Empty means the button is ready. */
   protected readonly missing = computed(() => {
     const s = this.store;
     const m: string[] = [];
     if (!s.first().trim()) m.push('first name');
-    if (!isPkMobile(s.phone())) m.push('cellphone');
-    if (s.alt().trim() && !isPkMobile(s.alt())) m.push('a valid alternative cellphone');
+    if (!isPkMobile(s.phone())) m.push('phone no.');
+    if (s.alt().trim() && !isPkMobile(s.alt())) m.push('a valid alternative phone no.');
     if (!checkEmail(s.email()).ok) m.push('a valid email');
     if (s.mode() === 'delivery') {
       if (!s.address().trim()) m.push('address');
       if (!s.city().trim()) m.push('city');
       if (s.loc().state !== 'ok') m.push('your current location');
+      else if (this.far() !== null) m.push('a location inside our delivery area');
     }
     return m;
   });
   protected readonly locHelp = computed(() =>
     this.store.loc().state === 'denied'
-      ? 'No problem: your written address is enough. You can allow location in your browser settings if you want to pin it.'
-      : 'A pin helps the rider find you. Your written address is still needed.');
+      ? 'Location is needed for delivery. Please allow location access for this site in your browser settings, then tap the button again.'
+      : 'We need your location to work out the rider fare and help the rider find you. Your written address is still needed.');
 
   protected val(e: Event) { return (e.target as HTMLInputElement).value; }
 
@@ -135,11 +156,13 @@ export class DetailsStep {
     this.error.set('');
     const s = this.store;
     if (!s.first().trim()) return this.error.set('Please enter your first name.');
-    if (!isPkMobile(s.phone())) return this.error.set('Please enter a valid cellphone number, like +92 300 1234567.');
-    if (s.alt().trim() && !isPkMobile(s.alt())) return this.error.set('The alternative cellphone is not valid. Use +92 3XX XXXXXXX or leave it empty.');
+    if (!isPkMobile(s.phone())) return this.error.set('Please enter a valid phone number, like +92 300 1234567.');
+    if (s.alt().trim() && !isPkMobile(s.alt())) return this.error.set('The alternative phone number is not valid. Use +92 3XX XXXXXXX or leave it empty.');
     const em = checkEmail(s.email());
     if (!em.ok) { this.emailTouched.set(true); return this.error.set(em.message); }
     if (s.mode() === 'delivery' && !s.address().trim()) return this.error.set('Please add your delivery address.');
+    if (s.mode() === 'delivery' && s.loc().state !== 'ok') return this.error.set(orderErrorText(new OrderError('BAD_LOCATION')));
+    if (s.mode() === 'delivery' && this.far() !== null) return this.error.set(orderErrorText(new OrderError('TOO_FAR')));
     if (s.count() === 0) return this.error.set('Your cart is empty.');
     this.busy.set(true);
     try {

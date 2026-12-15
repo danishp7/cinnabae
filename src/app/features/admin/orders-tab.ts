@@ -1,11 +1,13 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, output, signal } from '@angular/core';
 import { AdminApi } from '../../core/admin.api';
-import { OrderStatus } from '../../core/order.types';
+import { OrderStatus, flavorImageUrl } from '../../core/order.types';
+import { HeroRoll } from '../../shared/ui';
 import { FILTERS, STATUS_LABEL, AdminOrder, Flavor, actionsFor, waNumber } from './admin.model';
 
 /** Orders list: filter, confirm/reject/pack/dispatch, WhatsApp, receipt. Updates live and every 30s as a fallback. */
 @Component({
   selector: 'cb-orders-tab',
+  imports: [HeroRoll],
   template: `
     @if (holds() > 0) { <div class="banner">{{ holds() }} customer{{ holds() === 1 ? ' is' : 's are' }} paying right now (rolls on hold).</div> }
     <div class="tabs">
@@ -24,7 +26,21 @@ import { FILTERS, STATUS_LABEL, AdminOrder, Flavor, actionsFor, waNumber } from 
           <div style="margin-top:4px">{{ o.address }}{{ o.city ? ', ' + o.city : '' }}
             @if (o.lat !== null && o.lng !== null) { · <a [href]="'https://maps.google.com/?q=' + o.lat + ',' + o.lng" target="_blank" rel="noopener">Map pin</a> }</div>
         }
-        <div class="items">@for (i of o.order_items; track i.flavor_id) { {{ i.qty }} × {{ name(i.flavor_id) }}<br> }</div>
+        @if (o.mode === 'delivery' && o.fare_low !== null) {
+          <div class="fareline">Rider fare quoted: <b>{{ fare(o) }}</b>@if (o.fare_km) { <span class="muted"> · about {{ o.fare_km }} km by road</span> }</div>
+        }
+        @for (i of o.order_items; track i.flavor_id) {
+          <div class="item">
+            <div class="flv-media on">
+              @if (pic(i.flavor_id); as src) { <img class="flv-pic" [src]="src" alt="" width="48" height="48" loading="lazy" decoding="async"> }
+              @else { <cb-hero-roll class="flv-pic flv-pic--default" [shadow]="false" label="" aria-hidden="true" /> }
+              <span class="flv-badge" aria-hidden="true">{{ i.qty }}</span>
+            </div>
+            <div class="flv-text"><b>{{ name(i.flavor_id) }}</b><span>{{ i.qty }} × Rs {{ i.unit_price.toLocaleString('en-PK') }}</span></div>
+            <em class="flv-price">Rs {{ (i.qty * i.unit_price).toLocaleString('en-PK') }}</em>
+          </div>
+        }
+        <div class="total sum"><span>Total <span class="total-note">[{{ rolls(o) }} {{ rolls(o) === 1 ? 'roll' : 'rolls' }}]</span></span><strong>Rs {{ o.total.toLocaleString('en-PK') }}</strong></div>
         <div class="acts">
           @for (a of actions(o); track a.to) { <button type="button" [class]="a.tone" [disabled]="busyId() === o.id" (click)="move(o, a.to)">{{ a.label }}</button> }
           <a class="abtn" [href]="wa(o)" target="_blank" rel="noopener">WhatsApp</a>
@@ -73,6 +89,12 @@ export class OrdersTab {
   protected label(s: OrderStatus) { return STATUS_LABEL[s] ?? s; }
   protected name(id: string) { return this.flavors().find(f => f.id === id)?.name ?? id; }
   protected dayLabel(d: string) { return new Date(d + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }); }
+  protected pic(id: string) { return flavorImageUrl(this.flavors().find(f => f.id === id)?.image_path); }
+  protected rolls(o: AdminOrder) { return o.order_items.reduce((n, i) => n + i.qty, 0); }
+  protected fare(o: AdminOrder) {
+    const rs = (n: number) => `Rs ${n.toLocaleString('en-PK')}`;
+    return o.fare_high === null || o.fare_high === o.fare_low ? rs(o.fare_low ?? 0) : `${rs(o.fare_low ?? 0)} to ${rs(o.fare_high)}`;
+  }
   protected placed(iso: string) { return new Date(iso).toLocaleString('en-GB'); }
   protected wa(o: AdminOrder) {
     const msg = `Hi ${o.first_name}! Your order ${o.ref} is confirmed for ${this.dayLabel(o.day)}. Total Rs ${o.total.toLocaleString('en-PK')}. Thank you!`;
