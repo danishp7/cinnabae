@@ -14,7 +14,7 @@ function setup(opts: { hold?: Partial<Hold>; geo?: unknown; fail?: boolean } = {
   const sent: HoldRequest[] = [];
   const released: string[] = [];
   const api = {
-    appSettings: async () => ({ hold_minutes: 7, max_per_flavor: 5 }),
+    appSettings: async () => ({ hold_minutes: 7, max_per_order: 5 }),
     openDays: async () => [{ day: '2026-12-12', remaining: 15, total: 15 }],
     availability: async () => FLAVORS,
     createHold: async (r: HoldRequest): Promise<Hold> => { sent.push(r); return { order_id: 'o1', token: 't1', ref: 'ABC123', total: 900, expires_at: inMinutes(7), ...opts.hold }; },
@@ -33,14 +33,14 @@ function setup(opts: { hold?: Partial<Hold>; geo?: unknown; fail?: boolean } = {
 describe('OrderStore', () => {
   beforeEach(() => localStorage.clear());
 
-  it('caps quantities at stock and max_per_flavor when flavors load', async () => {
+  it('caps quantities at stock when flavors load', async () => {
     const { store } = setup();
     await store.loadSettings();
     store.chooseDay('2026-12-12');
     store.qty.set({ classic: 9, biscoff: 9 });
     await store.loadFlavors();
-    expect(store.qty()).toEqual({ classic: 5, biscoff: 3 });
-    expect(store.total()).toBe(5 * 450 + 3 * 550);
+    expect(store.qty()).toEqual({ classic: 9, biscoff: 3 });
+    expect(store.total()).toBe(9 * 450 + 3 * 550);
   });
 
   it('clears the cart when the day changes', () => {

@@ -29,7 +29,7 @@ export class OrderStore {
   private readonly geo = inject(GeoService);
   private readonly loader = inject(LoaderService);
 
-  readonly settings = signal<AppSettings>({ hold_minutes: 10, max_per_flavor: 12 });
+  readonly settings = signal<AppSettings>({ hold_minutes: 10, max_per_order: 5 });
 
   // Step 1
   readonly days = signal<OpenDay[] | null>(null);
@@ -70,7 +70,7 @@ export class OrderStore {
 
   // ---- loading ----
   async loadSettings(): Promise<void> {
-    try { this.settings.set(await this.api.appSettings()); } catch { /* defaults are fine */ }
+    try { this.settings.set({ ...this.settings(), ...(await this.api.appSettings()) }); } catch { /* defaults are fine */ }
   }
 
   /** The customer page shows at most the next 6 configured days (all of them when fewer are configured). */
@@ -94,10 +94,9 @@ export class OrderStore {
     if (!day) return;
     this.flavors.set(null);
     const list = await this.loader.run(() => this.api.availability(day));
-    const max = this.settings().max_per_flavor;
     this.qty.update(q => {
       const next: Record<string, number> = {};
-      for (const f of list) next[f.flavor_id] = Math.min(q[f.flavor_id] ?? 0, f.remaining, max);
+      for (const f of list) next[f.flavor_id] = Math.min(q[f.flavor_id] ?? 0, f.remaining);
       return next;
     });
     this.flavors.set(list);

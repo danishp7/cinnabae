@@ -27,16 +27,19 @@ cb-card.flv {
   padding: 14px; margin-bottom: 14px;
   cb-qty-stepper { grid-column: 3; grid-row: 1 / span 2; align-self: start; }
 }
-// Sold out: grey picture, softened text, a rounded-square badge and a way back to the day step.
+// Sold out: picture and text softened to the same strength, a rounded-square badge and a way back to the day step.
 cb-card.flv.sold {
-  .flv-pic { filter: grayscale(1); }
-  .flv-text b, .flv-text span { opacity: .55; }
+  .flv-pic, .flv-text b, .flv-text span { opacity: .55; }
 }
 .flv-price .soldout {
   display: inline-block; margin-left: 6px; padding: 3px 10px; vertical-align: middle;
   border: var(--border) solid var(--edge); border-radius: 12px; background: var(--pill-rejected); color: var(--ink);
   font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
 }
+// Over the per-order limit: a note and the green WhatsApp button.
+.note.over-note { margin: 6px 0 12px; }
+a.wa-more { display: flex; align-items: center; justify-content: center; gap: 10px; line-height: 1.25; padding: 14px 16px; }
+a.wa-more svg { flex: 0 0 auto; }
 .flv-try {
   grid-column: 2; grid-row: 3; justify-self: start; margin-top: 4px; padding: 0; border: 0; background: none; cursor: pointer;
   font: 700 14px var(--text); color: var(--pink); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px;

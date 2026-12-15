@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, input, output, signal } from '@angular/core';
-import { compressImage } from '../../../core/image-compress';
+import { checkImageFile, compressImage } from '../../../core/image-compress';
 
 /**
  * Screenshot picker. Before a file is chosen it is a small "Attach screenshot" badge; after, a box with the thumbnail,
@@ -73,11 +73,13 @@ export class ReceiptDrop {
   }
 
   protected async pick(e: Event) {
-    const f = (e.target as HTMLInputElement).files?.[0];
+    const input = e.target as HTMLInputElement;
+    const f = input.files?.[0];
     if (!f) return;
     this.problem.emit('');
-    if (!f.type.startsWith('image/')) { this.problem.emit('Please choose a screenshot or photo.'); return; }
     this.busy.set(true);
+    const bad = await checkImageFile(f);
+    if (bad) { this.busy.set(false); input.value = ''; this.problem.emit(bad); return; }
     const small = await compressImage(f);
     this.busy.set(false);
     if (small.size > 2 * 1024 * 1024) { this.problem.emit('That image is too large. Please send a screenshot instead.'); return; }

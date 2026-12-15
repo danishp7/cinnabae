@@ -4,7 +4,7 @@ import { environment } from '../../environments/environment';
 export type OrderStatus = 'held' | 'pending' | 'confirmed' | 'packed' | 'out' | 'delivered' | 'rejected' | 'cancelled';
 export type OrderMode = 'delivery' | 'pickup';
 
-export interface AppSettings { hold_minutes: number; max_per_flavor: number; }
+export interface AppSettings { hold_minutes: number; max_per_order: number; }
 
 export interface OpenDay { day: string; remaining: number; total: number; }   // day = 'YYYY-MM-DD'
 

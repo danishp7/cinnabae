@@ -10,7 +10,7 @@ export interface AdminOrder {
 
 export interface Flavor { id: string; name: string; description: string; price: number; active: boolean; sort: number; image_path?: string | null; }
 export interface Settings {
-  hold_minutes: number; max_per_flavor: number;
+  hold_minutes: number; max_per_order: number;
   kitchen_lat: number; kitchen_lng: number;
   fare_low_rate: number; fare_high_rate: number; fare_detour: number; fare_round: number; fare_max_km: number;
 }

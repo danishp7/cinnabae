@@ -13,8 +13,8 @@ import { OrderApi } from '../../core/order.api';
       <div class="grid">
         <div><label for="hm">Minutes to hold rolls while paying</label>
           <input id="hm" type="number" min="1" max="120" inputmode="numeric" [value]="settings().hold_minutes" (input)="setS('hold_minutes', $event)"></div>
-        <div><label for="mp">Most rolls of one flavor per order</label>
-          <input id="mp" type="number" min="1" max="100" inputmode="numeric" [value]="settings().max_per_flavor" (input)="setS('max_per_flavor', $event)"></div>
+        <div><label for="mp">Most rolls per order</label>
+          <input id="mp" type="number" min="1" max="100" inputmode="numeric" [value]="settings().max_per_order" (input)="setS('max_per_order', $event)"></div>
       </div>
       <div class="acts"><button type="button" [disabled]="busy()" (click)="saveSettings()">Save</button></div>
     </div>
@@ -92,7 +92,7 @@ export class SettingsTab {
   private readonly orderApi = inject(OrderApi);
   protected readonly testIn = signal('');
   protected readonly testOut = signal('');
-  protected readonly settings = signal<Settings>({ hold_minutes: 10, max_per_flavor: 12, kitchen_lat: 31.435, kitchen_lng: 74.26, fare_low_rate: 10, fare_high_rate: 15, fare_detour: 1.3, fare_round: 10, fare_max_km: 30 });
+  protected readonly settings = signal<Settings>({ hold_minutes: 10, max_per_order: 5, kitchen_lat: 31.435, kitchen_lng: 74.26, fare_low_rate: 10, fare_high_rate: 15, fare_detour: 1.3, fare_round: 10, fare_max_km: 30 });
   protected readonly flavors = signal<Flavor[]>([]);
   protected readonly newName = signal('');
   protected readonly busy = signal(false);
@@ -144,7 +144,7 @@ export class SettingsTab {
   private explain(e: unknown) {
     const m = String((e as { message?: string })?.message ?? '');
     if (/mime|size|payload|exceed/i.test(m)) return 'That picture could not be uploaded. Use a JPG, PNG or WebP image.';
-    if (/check constraint|violates/i.test(m)) return 'That value is out of range. Hold: 1 to 120 minutes. Max per flavor: 1 to 100. Detour factor: 1 to 3.';
+    if (/check constraint|violates/i.test(m)) return 'That value is out of range. Hold: 1 to 120 minutes. Most rolls per order: 1 to 100. Detour factor: 1 to 3.';
     return 'Could not save. Please try again.';
   }
 

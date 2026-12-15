@@ -47,16 +47,31 @@ export class AdminApi {
     const { error } = await this.sb.client.from('orders').update({ status, expires_at: null }).eq('id', id);
     if (error) throw error;
   }
+  /** Permanently deletes an order (its items go with it) and, best effort, its receipt file. */
+  async removeOrder(id: string, receiptPath: string | null) {
+    const { error } = await this.sb.client.from('orders').delete().eq('id', id);
+    if (error) throw error;
+    if (receiptPath) await this.sb.client.storage.from('payment-proofs').remove([receiptPath]);   // a leftover file is harmless
+  }
+  /** Permanently deletes EVERY order (items cascade) and every receipt file. */
+  async removeAllOrders() {
+    const { data } = await this.sb.client.from('orders').select('receipt_path').not('receipt_path', 'is', null);
+    const paths = ((data ?? []) as { receipt_path: string }[]).map(r => r.receipt_path);
+    const { error } = await this.sb.client.from('orders').delete().neq('id', '00000000-0000-0000-0000-000000000000');
+    if (error) throw error;
+    for (let i = 0; i < paths.length; i += 100) await this.sb.client.storage.from('payment-proofs').remove(paths.slice(i, i + 100));
+  }
+  /** Re-checks the signed-in admin's password. true = correct, false = wrong, throws on network trouble. */
+  async verifyPassword(password: string): Promise<boolean> {
+    const { error } = await this.sb.client.auth.signInWithPassword({ email: this.email(), password });
+    if (!error) return true;
+    if (/network|fetch/i.test(error.message)) throw error;
+    return false;
+  }
   async receiptUrl(path: string): Promise<string> {
     const { data, error } = await this.sb.client.storage.from('payment-proofs').createSignedUrl(path, 300);
     if (error || !data) throw error ?? new Error('no url');
     return data.signedUrl;
-  }
-  /** Calls `onChange` whenever any order changes. Returns the unsubscribe function. */
-  watchOrders(onChange: () => void): () => void {
-    const ch = this.sb.client.channel('admin-orders')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, onChange).subscribe();
-    return () => { void this.sb.client.removeChannel(ch); };
   }
 
   // ---- capacity ----
@@ -95,7 +110,7 @@ export class AdminApi {
     return path;
   }
   async settings(): Promise<Settings> {
-    const { data, error } = await this.sb.client.from('settings').select('hold_minutes, max_per_flavor, kitchen_lat, kitchen_lng, fare_low_rate, fare_high_rate, fare_detour, fare_round, fare_max_km').eq('id', true).single();
+    const { data, error } = await this.sb.client.from('settings').select('hold_minutes, max_per_order, kitchen_lat, kitchen_lng, fare_low_rate, fare_high_rate, fare_detour, fare_round, fare_max_km').eq('id', true).single();
     if (error) throw error;
     return data as Settings;
   }
